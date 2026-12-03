@@ -55,8 +55,15 @@ const LUEUR_NEIGE = '#8f9bab'
 const traits = ref<SVGPathElement[]>([])
 const traitActif = ref<SVGPathElement>()
 const boutons = ref<HTMLElement[]>([])
+// Flèches au-dessus et au-dessous du rail (projet précédent / suivant) : un fin chevron
+// tracé dans le SVG du rail, orienté selon la courbe, et une zone cliquable invisible
+const flecheHaut = ref<HTMLElement>()
+const flecheBas = ref<HTMLElement>()
+const cheminHaut = ref<SVGPathElement>()
+const cheminBas = ref<SVGPathElement>()
+const survolFleche = ref<'haut' | 'bas' | null>(null)
 const survol = ref(-1)
-// Menu ouvert : clavier, molette et swipe ne font plus défiler les projets
+// Menu ouvert : clavier et swipe ne font plus défiler les projets
 const menuOuvert = useState('menuOuvert', () => false)
 
 const VERT = `
@@ -173,7 +180,7 @@ function placeholder(p: Ecran): HTMLCanvasElement {
   g.fillStyle = grad
   g.fillRect(0, 0, 1600, 900)
   g.fillStyle = 'rgba(255,255,255,0.18)'
-  g.font = 'italic 820px "Instrument Serif", Georgia, serif'
+  g.font = '300 820px Chillax, system-ui, sans-serif'
   g.textAlign = 'center'
   g.textBaseline = 'middle'
   g.fillText(p.titre[0]!, 800, 500)
@@ -525,7 +532,8 @@ function aller(cible: number) {
 // Placement des traits, en fractions de la hauteur de l'écran (depuis le haut)
 const PAS = 0.075 // écart entre deux traits
 const DEMI = 0.026 // demi-longueur d'un trait
-const ECART = 12 // distance au bord de l'image, en px
+const ECART = 30 // distance au bord de l'image, en px
+const ECART_FLECHE = ECART// flèches précédent / suivant : un peu plus détachées de l'image
 // Curseur du trait actif : position (en n° de trait) et étirement pendant le trajet
 const curseur = { pos: 0, etire: 0 }
 
@@ -538,7 +546,7 @@ function centreTrait(s: number) {
  * Point du bord droit visible de l'écran à la hauteur t (0 = haut, 1 = bas), en px.
  * Inverse la distorsion du shader : on cherche x tel que l'image échantillonnée soit à uv.x = 1.
  */
-function pointBord(t: number, W: number, H: number): [number, number] {
+function pointBord(t: number, W: number, H: number, ecart = ECART): [number, number] {
   const b = etat.bulge
   const cy = 1 - t - 0.5 - etat.my * 0.03
   let x = 1
@@ -548,7 +556,7 @@ function pointBord(t: number, W: number, H: number): [number, number] {
     const d = 1 + cy * cy * b + b * 0.05 * (3 * cx * cx + cy * cy)
     x -= f / d
   }
-  return [x * W + ECART, t * H]
+  return [x * W + ecart, t * H]
 }
 
 /** Tracé d'un morceau de bord entre t0 et t1 */
@@ -573,10 +581,45 @@ function majTraits() {
     const btn = boutons.value[i]
     if (btn) btn.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
   })
+  // Au-delà du premier et du dernier trait, sur la même courbe
+  const n = props.items.length
+  placerFleche(flecheHaut.value, cheminHaut.value, centreTrait(-1.2), -1, W, H)
+  placerFleche(flecheBas.value, cheminBas.value, centreTrait(n - 1 + 1.2), 1, W, H)
   // Le trait actif s'allonge vers l'arrière pendant son trajet, puis se rétracte
   const c = centreTrait(curseur.pos)
   const arriere = curseur.etire * PAS
   traitActif.value?.setAttribute('d', cheminBord(c - DEMI - Math.max(0, arriere), c + DEMI - Math.min(0, arriere), W, H))
+}
+
+/**
+ * Chevron fin à la hauteur t, pointant le long de la courbe (sens 1 = vers le bas, -1 = vers
+ * le haut) : sa pointe suit la tangente du bord, comme si le rail se prolongeait.
+ */
+function placerFleche(btn: HTMLElement | undefined, chemin: SVGPathElement | undefined, t: number, sens: number, W: number, H: number) {
+  const ecart = ECART_FLECHE
+  const [x, y] = pointBord(t, W, H, ecart)
+  if (btn) btn.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
+  if (!chemin) return
+  const [x0, y0] = pointBord(t - 0.01, W, H, ecart)
+  const [x1, y1] = pointBord(t + 0.01, W, H, ecart)
+  const l = Math.hypot(x1 - x0, y1 - y0) || 1
+  // Direction de la pointe (le long de la courbe) et sa perpendiculaire
+  const dx = ((x1 - x0) / l) * sens
+  const dy = ((y1 - y0) / l) * sens
+  const nx = -dy
+  const ny = dx
+  const L = 10 // longueur d'une branche le long de la courbe
+  const E = 6 // demi-ouverture
+  const px = x + dx * L * 0.5
+  const py = y + dy * L * 0.5
+  const pt = (a: number, b: number) => `${a.toFixed(1)} ${b.toFixed(1)}`
+  chemin.setAttribute(
+    'd',
+    `M${pt(px - dx * L + nx * E, py - dy * L + ny * E)}L${pt(px, py)}L${pt(px - dx * L - nx * E, py - dy * L - ny * E)}`,
+  )
+  // Pour le petit va-et-vient, dans l'axe de la courbe
+  chemin.style.setProperty('--dx', `${(dx * 3).toFixed(2)}px`)
+  chemin.style.setProperty('--dy', `${(dy * 3).toFixed(2)}px`)
 }
 
 /** Le trait actif glisse le long de la courbe jusqu'au trait visé */
@@ -665,47 +708,34 @@ function ouvrir() {
     .to(etat, { bulge: 0, fx: neige ? 1 : 0, mx: 0, my: 0, duration: 1, ease: 'power3.inOut' }, 0.1)
 }
 
-// Molette / trackpad : un projet par geste. Le verrou ne se lève qu'après
-// 200 ms sans événement, pour ignorer l'inertie des trackpads.
-let cumul = 0
-let verrou = false
-let finGeste: ReturnType<typeof setTimeout> | undefined
-function surMolette(e: WheelEvent) {
-  if (menuOuvert.value) return
-  clearTimeout(finGeste)
-  finGeste = setTimeout(() => {
-    verrou = false
-    cumul = 0
-  }, 200)
-  if (verrou) return
-  cumul += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX
-  if (Math.abs(cumul) > 30) {
-    verrou = true
-    aller(index.value + (cumul > 0 ? 1 : -1))
-  }
-}
-
-// Swipe sur mobile
+// La molette et le swipe vertical font défiler la page (l'accueil continue sous l'écran) :
+// on change de projet avec le rail, les flèches ← →, un swipe horizontal sur l'écran,
+// ou en laissant tourner (voir `interval`)
+let debutX = 0
 let debutY = 0
 function surDebutTouch(e: TouchEvent) {
+  debutX = e.touches[0]?.clientX ?? 0
   debutY = e.touches[0]?.clientY ?? 0
 }
 function surFinTouch(e: TouchEvent) {
   if (menuOuvert.value) return
+  const dx = debutX - (e.changedTouches[0]?.clientX ?? debutX)
   const dy = debutY - (e.changedTouches[0]?.clientY ?? debutY)
-  if (Math.abs(dy) > 50) aller(index.value + (dy > 0 ? 1 : -1))
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) aller(index.value + (dx > 0 ? 1 : -1))
 }
 
 function surTouche(e: KeyboardEvent) {
-  if (menuOuvert.value) return
-  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') aller(index.value + 1)
-  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') aller(index.value - 1)
+  // Seulement quand l'écran est en vue (sinon les flèches changeraient de projet sans qu'on le voie)
+  if (menuOuvert.value || !visible) return
+  if (e.key === 'ArrowRight') aller(index.value + 1)
+  else if (e.key === 'ArrowLeft') aller(index.value - 1)
 }
 
 function planifier() {
   clearTimeout(timer)
-  // interval = 0 : pas de défilement automatique
-  if (props.interval > 0 && props.items.length > 1) timer = setTimeout(() => aller(index.value + 1), props.interval * 1000)
+  // interval = 0 : pas de défilement automatique. Écran hors de vue : on attend qu'il revienne
+  if (props.interval > 0 && props.items.length > 1)
+    timer = setTimeout(() => (visible ? aller(index.value + 1) : planifier()), props.interval * 1000)
 }
 
 function surMouvement(e: PointerEvent) {
@@ -724,9 +754,8 @@ onMounted(() => {
   reduit = animReduite()
   init()
   window.addEventListener('keydown', surTouche)
-  window.addEventListener('wheel', surMolette, { passive: true })
-  window.addEventListener('touchstart', surDebutTouch, { passive: true })
-  window.addEventListener('touchend', surFinTouch, { passive: true })
+  frame.value!.addEventListener('touchstart', surDebutTouch, { passive: true })
+  frame.value!.addEventListener('touchend', surFinTouch, { passive: true })
   ro = new ResizeObserver(redimensionner)
   ro.observe(canvas.value!)
   io = new IntersectionObserver(([e]) => (visible = !!e?.isIntersecting))
@@ -810,10 +839,8 @@ onBeforeUnmount(() => {
   cancelAnimationFrame(raf)
   clearTimeout(timer)
   window.removeEventListener('keydown', surTouche)
-  window.removeEventListener('wheel', surMolette)
-  window.removeEventListener('touchstart', surDebutTouch)
-  window.removeEventListener('touchend', surFinTouch)
-  clearTimeout(finGeste)
+  frame.value?.removeEventListener('touchstart', surDebutTouch)
+  frame.value?.removeEventListener('touchend', surFinTouch)
   ro?.disconnect()
   io?.disconnect()
   for (const t of textures) if (t.video) {
@@ -881,6 +908,8 @@ onBeforeUnmount(() => {
             :class="{ survol: survol === i, neige: p.neige }"
           />
           <path ref="traitActif" class="trait actif" />
+          <path ref="cheminHaut" class="fleche" :class="{ survol: survolFleche === 'haut' }" />
+          <path ref="cheminBas" class="fleche bas" :class="{ survol: survolFleche === 'bas' }" />
         </svg>
         <button
           v-for="(p, i) in items"
@@ -896,7 +925,39 @@ onBeforeUnmount(() => {
         >
           <span class="label rail-titre">{{ p.titre }}</span>
         </button>
+        <!-- Projet précédent / suivant : rend explicite qu'on peut changer de chaîne -->
+        <button
+          ref="flecheHaut"
+          type="button"
+          class="rail-fleche"
+          aria-label="Projet précédent"
+          @click="aller(index - 1)"
+          @pointerenter="survolFleche = 'haut'"
+          @pointerleave="survolFleche = null"
+        />
+        <button
+          ref="flecheBas"
+          type="button"
+          class="rail-fleche"
+          aria-label="Projet suivant"
+          @click="aller(index + 1)"
+          @pointerenter="survolFleche = 'bas'"
+          @pointerleave="survolFleche = null"
+        />
       </nav>
+
+      <!-- Téléphone : à la place du rail, un sélecteur de chaîne sous l'écran -->
+      <div class="zappeur">
+        <button type="button" class="zap" aria-label="Projet précédent" @click="aller(index - 1)">
+          <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 1 7l6 6" /></svg>
+        </button>
+        <span class="label zap-chaine" aria-live="polite">
+          CH {{ String(index + 1).padStart(2, '0') }}<span class="zap-total"> / {{ String(items.length).padStart(2, '0') }}</span>
+        </span>
+        <button type="button" class="zap" aria-label="Projet suivant" @click="aller(index + 1)">
+          <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>
+        </button>
+      </div>
     </div>
 
   </div>
@@ -1011,7 +1072,8 @@ onBeforeUnmount(() => {
      et la ligne du bas, à la même distance des deux (hauteurs mesurées par le layout) */
   .screen {
     padding-top: var(--h-header, var(--header-h));
-    padding-bottom: var(--h-bas, var(--gutter));
+    /* + la place du sélecteur de chaîne, sous l'écran */
+    padding-bottom: calc(var(--h-bas, var(--gutter)) + 60px);
   }
   .frame {
     flex: none;
@@ -1079,6 +1141,66 @@ onBeforeUnmount(() => {
   outline: 1px solid var(--accent);
   outline-offset: 4px;
 }
+/* Sélecteur de chaîne (téléphone seulement) : sous l'écran, au-dessus du reflet */
+.zappeur {
+  display: none;
+}
+@media (max-width: 760px) {
+  .rail {
+    display: none;
+  }
+  .zappeur {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    z-index: 7;
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    transform: translateX(-50%);
+    color: var(--bg);
+  }
+  .en-intro .zappeur {
+    opacity: 0;
+  }
+}
+.zap {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.zap svg {
+  width: 8px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zap:active svg {
+  transform: scale(0.85);
+}
+.zap:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -6px;
+}
+.zap-chaine {
+  min-width: 6.5em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+}
+.zap-total {
+  opacity: 0.5;
+}
+
 /* Rail de traits posé sur l'écran (coordonnées en px du cadre) */
 .rail {
   position: absolute;
@@ -1143,6 +1265,54 @@ onBeforeUnmount(() => {
 .rail-item:focus-visible .rail-titre {
   opacity: 1;
   transform: translate(0, -50%);
+}
+/* Flèches précédent / suivant : chevron fin dans le SVG du rail, même encre que les traits */
+.fleche {
+  fill: none;
+  stroke: rgba(237, 234, 226, 0.55);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.3s var(--ease);
+}
+.fleche.survol {
+  stroke: var(--bg);
+}
+/* La flèche du bas invite à zapper : petit va-et-vient dans l'axe de la courbe, au repos */
+.fleche.bas:not(.survol) {
+  animation: fleche-zap 2.4s var(--ease) infinite;
+}
+@keyframes fleche-zap {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translate(var(--dx, 0), var(--dy, 3px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fleche.bas:not(.survol) {
+    animation: none;
+  }
+}
+/* Zone cliquable invisible centrée sur chaque flèche (placée en JS) */
+.rail-fleche {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.rail-fleche:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
 }
 
 

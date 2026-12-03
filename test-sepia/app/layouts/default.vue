@@ -7,8 +7,9 @@ const introDone = useState('introDone', () => false)
 // et joue l'intro (la télé s'allume) ; sur les autres pages, il s'efface simplement.
 const voile = useState('introVoile', () => true)
 const route = useRoute()
-// Pages plein écran (ex. accueil) : hauteur de l'écran, pas de scroll, pas de footer
-const fullscreen = computed(() => !!route.meta.fullscreen)
+// Accueil : l'écran télé occupe toute la première hauteur d'écran (avec sa ligne du bas),
+// puis la page défile sur la présentation du studio et se termine sur le footer
+const accueil = computed(() => !!route.meta.accueil)
 // Header posé par-dessus le contenu (ex. page projet qui commence par une image plein écran)
 const overlay = computed(() => !!route.meta.overlayHeader)
 
@@ -24,7 +25,19 @@ const surImage = ref(true)
 const surHero = ref(true)
 // Autres pages : l'accroche disparaît dès qu'on a un peu défilé, et revient tout en haut
 const enHaut = ref(true)
+// Header caché quand on descend, de retour dès qu'on remonte (ou tout en haut de la page)
+const cache = ref(false)
+let dernierY = 0
+function majCache() {
+  const y = scrollY
+  const delta = y - dernierY
+  // Petit seuil : l'inertie des trackpads et les micro-mouvements ne le font pas clignoter
+  if (Math.abs(delta) < 6) return
+  cache.value = delta > 0 && y > 120
+  dernierY = y
+}
 function majSurImage() {
+  majCache()
   enHaut.value = scrollY < 80
   const milieu = (header.value?.offsetHeight ?? 0) / 2
   surImage.value = [...document.querySelectorAll('main [data-header-clair]')].some((el) => {
@@ -34,7 +47,14 @@ function majSurImage() {
   const hero = document.querySelector('main .hero')
   surHero.value = !hero || hero.getBoundingClientRect().bottom > milieu
 }
-watch(() => route.fullPath, () => nextTick(majSurImage))
+watch(
+  () => route.fullPath,
+  () => {
+    cache.value = false
+    dernierY = 0
+    nextTick(majSurImage)
+  },
+)
 // Hauteurs réelles du header et de la ligne du bas de l'accueil (--h-header, --h-bas) :
 // l'écran de l'accueil se centre entre les deux, à égale distance de chacun
 const layoutEl = ref<HTMLElement>()
@@ -66,6 +86,31 @@ onBeforeUnmount(() => {
   removeEventListener('resize', majSurImage)
 })
 
+// « Découvrir le studio » (accueil) : descente douce jusqu'à la présentation, comme le
+// sommaire des pages projet ; un geste (molette, toucher) pendant le trajet reprend la main
+let descente: ReturnType<typeof $gsap.to> | undefined
+function decouvrir() {
+  const cible = document.getElementById('presentation')
+  if (!cible) return
+  const y = cible.getBoundingClientRect().top + scrollY
+  if (reduit()) return scrollTo(0, y)
+  const proxy = { y: scrollY }
+  descente?.kill()
+  descente = $gsap.to(proxy, {
+    y,
+    duration: 1.2,
+    ease: 'power3.inOut',
+    onUpdate: () => scrollTo(0, proxy.y),
+  })
+  const stopper = () => {
+    descente?.kill()
+    removeEventListener('wheel', stopper)
+    removeEventListener('touchstart', stopper)
+  }
+  addEventListener('wheel', stopper, { passive: true, once: true })
+  addEventListener('touchstart', stopper, { passive: true, once: true })
+}
+
 // Mode léger (voir useLeger) : classe `leger` sur <html> (animations CSS coupées, voir main.css),
 // et la page est remontée à chaque changement de mode pour repartir proprement
 const { leger, reduit, version, synchroniser } = useLeger()
@@ -73,7 +118,7 @@ const { leger, reduit, version, synchroniser } = useLeger()
 useHead({
   htmlAttrs: {
     class: computed(() =>
-      [fullscreen.value && 'no-scroll', menuOuvert.value && 'menu-ouvert', leger.value && 'leger'].filter(Boolean).join(' '),
+      [menuOuvert.value && 'menu-ouvert', leger.value && 'leger'].filter(Boolean).join(' '),
     ),
   },
 })
@@ -94,12 +139,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div ref="layoutEl" class="layout" :class="{ fullscreen, 'avec-menu': menuOuvert, intro: !introDone }">
+  <div ref="layoutEl" class="layout" :class="{ accueil, 'avec-menu': menuOuvert, intro: !introDone }">
     <!-- Noir du premier chargement sur les autres pages (voir `voile`). Sur l'accueil, l'écran
          rend lui-même la pièce noire avec le logo dès le premier affichage -->
-    <div v-if="voile && !fullscreen" ref="voileEl" class="voile" aria-hidden="true" />
+    <div v-if="voile && !accueil" ref="voileEl" class="voile" aria-hidden="true" />
 
-    <header ref="header" class="header grid" :class="{ overlay, 'sur-image': overlay && (surImage || menuOuvert) }">
+    <header ref="header" class="header grid" :class="{ overlay, 'sur-image': overlay && (surImage || menuOuvert), cache: cache && !menuOuvert }">
       <div class="marque">
         <NuxtLink to="/" class="logo">Sepia<sup>©</sup></NuxtLink>
         <!-- Apparaît en glissant vers le haut une fois l'intro terminée -->
@@ -129,24 +174,24 @@ onMounted(() => {
       <div :key="version" class="page-mode"><slot /></div>
     </main>
 
-    <!-- Pages plein écran (accueil) : pas de footer, juste une ligne discrète en bas -->
-    <div v-if="fullscreen" ref="miniFooter" class="mini-footer grid label" :inert="menuOuvert">
+    <!-- Accueil : ligne discrète en bas de l'écran télé (pas en bas de la page) -->
+    <div v-if="accueil" ref="miniFooter" class="mini-footer grid label" :inert="menuOuvert">
       <!-- Même page que « À propos » dans le menu -->
       <NuxtLink to="/a-propos" class="mini-apropos"><span class="link">À propos de Sepia</span></NuxtLink>
-      <!-- Au centre, seul : l'accueil ne montre que les projets marquants, ici on va à tous les autres -->
-      <NuxtLink to="/projets" class="mini-cta mini-projets">
-        <span class="link">Tous les projets</span><sup class="mini-compte">{{ projets.length }}</sup>
-        <span class="mini-fleche" aria-hidden="true">→</span>
-      </NuxtLink>
+      <!-- Au centre : invite à défiler vers la présentation (sous l'écran) -->
+      <a href="#presentation" class="mini-cta mini-projets" @click.prevent="decouvrir">
+        <span class="link">Découvrir le studio</span>
+        <span class="mini-fleche mini-bas" aria-hidden="true">↓</span>
+      </a>
       <!-- Les réseaux sont sur la page Contact -->
       <nav class="footer-links" aria-label="Contact">
         <NuxtLink to="/contact" class="mini-cta"><span class="link">Contact</span></NuxtLink>
       </nav>
     </div>
 
-    <!-- Footer des pages intérieures (pas l'accueil, ni les pages projet qui finissent sur
-         « Projet suivant », ni Contact qui a sa propre ligne, identique à celle-ci) -->
-    <footer v-if="!fullscreen && !route.meta.sansFooter" class="footer" :inert="menuOuvert">
+    <!-- Footer (pas sur les pages projet qui finissent sur « Projet suivant », ni sur Contact
+         qui a sa propre ligne, identique à celle-ci) -->
+    <footer v-if="!route.meta.sansFooter" class="footer" :inert="menuOuvert">
       <div class="footer-haut grid">
         <NuxtLink to="/contact" class="footer-cta">
           <span class="link">Un projet<span class="serif"> en tête&nbsp;?</span></span>
@@ -172,37 +217,21 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.layout.fullscreen {
+.layout.accueil {
+  /* Coins de la feuille qui se pose sur l'écran télé (voir l'accueil) */
+  --rayon-feuille: clamp(16px, 1.8vw, 28px);
   position: relative;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--fond-accueil);
-}
-/* Accueil : header transparent posé sur l'ambiance (halo, grain), seuls les liens restent.
-   Le mélange « difference » teintait les liens avec le halo : couleur claire simple ici. */
-.layout.fullscreen .header {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  background: transparent;
-  mix-blend-mode: normal;
-  color: var(--bg);
-}
-.layout.fullscreen main {
-  flex: 1;
-  min-height: 0;
 }
 .page-mode {
   display: contents;
 }
+/* Posée en bas de l'écran télé (première hauteur d'écran), elle défile avec lui */
 .mini-footer {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: calc(100svh - var(--rayon-feuille, 0px));
+  transform: translateY(-100%);
   z-index: 10;
   align-items: baseline;
   padding-block: var(--gutter);
@@ -239,6 +268,25 @@ onMounted(() => {
 .mini-fleche {
   margin-left: 0.6em;
 }
+/* La flèche descend doucement, en boucle : on peut défiler */
+.mini-bas {
+  display: inline-block;
+  animation: mini-bas 1.8s var(--ease) infinite;
+}
+@keyframes mini-bas {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translateY(0.3em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mini-bas {
+    animation: none;
+  }
+}
 
 /* Menu ouvert : le header (logo, [Off]) reste au-dessus de l'écran télé */
 .avec-menu .header {
@@ -253,10 +301,19 @@ onMounted(() => {
   padding: calc(var(--gutter) + var(--decalage-header, 0px)) calc(var(--gutter) + var(--decalage-header, 0px)) var(--gutter);
   mix-blend-mode: normal;
   color: var(--fg);
-  transition: color 0.4s var(--ease);
+  transition:
+    color 0.4s var(--ease),
+    transform 0.5s var(--ease);
 }
 .header.overlay.sur-image {
   color: var(--bg);
+}
+/* Accueil, une fois l'écran télé dépassé : mélange « difference » comme sur les autres pages,
+   pour que le logo et le menu restent lisibles par-dessus la présentation qui défile */
+.accueil .header.overlay:not(.sur-image) {
+  mix-blend-mode: difference;
+  color: #fff;
+  transition: transform 0.5s var(--ease);
 }
 
 .voile {
@@ -279,10 +336,17 @@ onMounted(() => {
   position: sticky;
   top: 0;
   z-index: 10;
+  transition:
+    opacity 0.8s var(--ease),
+    transform 0.5s var(--ease);
   align-items: baseline;
   padding-block: var(--gutter);
   mix-blend-mode: difference;
   color: #fff;
+}
+/* Caché en descendant (voir majCache) : il remonte hors de l'écran */
+.header.cache {
+  transform: translateY(-110%);
 }
 .marque {
   grid-column: 1 / span 7;
@@ -374,8 +438,7 @@ sup {
   font-weight: 500;
 }
 .footer-cta .serif {
-  font-weight: 400;
-  letter-spacing: -0.02em;
+  font-weight: 300;
 }
 .footer-ecrire {
   grid-column: 9 / -1;

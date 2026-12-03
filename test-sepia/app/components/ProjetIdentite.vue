@@ -287,7 +287,16 @@ onBeforeUnmount(() => {
   letter-spacing: -0.04em;
   font-weight: 500;
 }
-.specimen.serif {
+/* Typo serif d'un client : spécimen en italique, graisse normale (la classe .serif du site
+   n'est plus qu'une graisse légère de Chillax) */
+.specimen.serif,
+.alphabet.serif {
+  font-style: italic;
+  font-weight: 400;
+}
+.logo-mono.serif {
+  font-family: var(--font-serif);
+  font-style: italic;
   font-weight: 400;
 }
 .typo-infos {

@@ -149,8 +149,7 @@ onBeforeUnmount(() => {
   display: inline-block;
 }
 .titre .serif {
-  font-weight: 400;
-  letter-spacing: -0.03em;
+  font-weight: 300;
 }
 
 .corps {
