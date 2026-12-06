@@ -21,21 +21,21 @@
     "reponse": "Un site vitrine épuré, construit autour des photos des projets, rapide à charger et facile à mettre à jour par l’équipe à chaque nouveau chantier."
   },
   "teinte": "#b7b7b8",
-  "image": "hero.jpg",
+  "image": "/medias/studio-lin/hero.jpg",
   "lien": "#",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/studio-lin/visuel-1.jpg",
       "alt": "Pièce blanche et lumineuse",
       "titre": "Liste des projets"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/studio-lin/visuel-2.jpg",
       "alt": "Cuisine bleue et blanche",
       "titre": "Fiche d’un projet"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/studio-lin/visuel-3.jpg",
       "alt": "Couloir en béton",
       "titre": "Le studio"
     }

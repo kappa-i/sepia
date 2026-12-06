@@ -23,21 +23,21 @@
     "reponse": "Une identité chaleureuse tirée de la terre et de la cuisson, déclinée en un système simple, puis un site vitrine qui met les pièces au premier plan et donne envie de venir à l’atelier."
   },
   "teinte": "#71451e",
-  "image": "hero.jpg",
+  "image": "/medias/maison-ocre/hero.jpg",
   "lien": "#",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/maison-ocre/visuel-1.jpg",
       "alt": "Pots en terre cuite dans une caisse en bois",
       "titre": "Les pièces de la maison"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/maison-ocre/visuel-2.jpg",
       "alt": "Tasse en cours de tournage",
       "titre": "Au tour"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/maison-ocre/visuel-3.jpg",
       "alt": "Bol façonné à la main",
       "titre": "Les ateliers"
     }

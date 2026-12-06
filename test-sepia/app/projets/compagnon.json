@@ -23,31 +23,31 @@
     "reponse": "Un seul point d’entrée, sous forme de conversation : on écrit ou on dicte comme ça vient, l’IA en tire les tâches et les dates, et montre toujours ce qu’elle a compris, corrigeable d’un geste. Une vue agenda sert à relire la semaine, et des notifications rappellent ce qui approche, sans store ni abonnement."
   },
   "teinte": "#ebe9e7",
-  "image": "hero.jpg",
-  "video": "hero.mp4",
+  "image": "/medias/compagnon/hero.jpg",
+  "video": "/medias/compagnon/hero.mp4",
   "visuels": [
     {
-      "src": "visuel-0.jpg",
+      "src": "/medias/compagnon/visuel-0.jpg",
       "alt": "Vue Aujourd’hui : la tâche en cours, la météo et ce qui arrive bientôt",
       "titre": "Aujourd’hui"
     },
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/compagnon/visuel-1.jpg",
       "alt": "Écran de conversation : « Dis-le en vrac. Je m’occupe du reste. »",
       "titre": "Dis-le en vrac"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/compagnon/visuel-2.jpg",
       "alt": "Agenda de la semaine avec les cours importés et les tâches",
       "titre": "La semaine"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/compagnon/visuel-3.jpg",
       "alt": "Agenda du mois, filtré par catégories",
       "titre": "Le mois"
     },
     {
-      "src": "visuel-4.jpg",
+      "src": "/medias/compagnon/visuel-4.jpg",
       "alt": "Réglages : IA, emploi du temps, notifications et thèmes de couleur",
       "titre": "Les réglages"
     }
@@ -55,7 +55,7 @@
   "identite": {
     "texte": "Une orbe de lumière, la présence calme d’un assistant. Elle prend la couleur du thème choisi : citron par défaut, océan, lavande, pêche ou graphite, et même une couleur à soi.",
     "logo": {
-      "image": "logo.svg",
+      "image": "/medias/compagnon/logo.svg",
       "nom": "Compagnon",
       "fond": "#111111"
     },
@@ -88,14 +88,14 @@
     "typos": [
       {
         "nom": "Funnel Display",
-        "fichier": "funnel-display.woff2",
+        "fichier": "/medias/compagnon/funnel-display.woff2",
         "usage": "Titres",
         "fond": "#15231d",
         "encre": "#f3f4ef"
       },
       {
         "nom": "Geist",
-        "fichier": "geist.woff2",
+        "fichier": "/medias/compagnon/geist.woff2",
         "usage": "Textes, interface",
         "fond": "#dbf06c",
         "encre": "#15231d"

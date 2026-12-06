@@ -22,27 +22,27 @@
     "reponse": "Une boutique sur mesure, pensée comme la vitrine de l’atelier : des fiches produit qui racontent chaque pièce, un paiement en deux étapes, et un suivi des stocks que l’équipe gère seule au quotidien."
   },
   "teinte": "#715e4f",
-  "image": "hero.jpg",
-  "video": "hero.mp4",
+  "image": "/medias/atelier-brun/hero.jpg",
+  "video": "/medias/atelier-brun/hero.mp4",
   "lien": "#",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/atelier-brun/visuel-1.jpg",
       "alt": "Pièce de cuir sur la planche de découpe",
       "titre": "La découpe"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/atelier-brun/visuel-2.jpg",
       "alt": "Sacoche en cuir brun",
       "titre": "Les sacs"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/atelier-brun/visuel-3.jpg",
       "alt": "Portefeuille en cuir",
       "titre": "La petite maroquinerie"
     },
     {
-      "src": "visuel-4.jpg",
+      "src": "/medias/atelier-brun/visuel-4.jpg",
       "alt": "Carnet couvert de cuir",
       "titre": "Les carnets"
     }

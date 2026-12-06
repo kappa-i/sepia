@@ -23,22 +23,22 @@
     "reponse": "Ce qu’on a proposé, et pourquoi ça répond au défi."
   },
   "teinte": "#8a6a4a",
-  "image": "hero.jpg",
-  "video": "hero.mp4",
+  "image": "/medias/nom-du-projet/hero.jpg",
+  "video": "/medias/nom-du-projet/hero.mp4",
   "lien": "https://exemple.ch",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/nom-du-projet/visuel-1.jpg",
       "alt": "Page d’accueil du site",
       "titre": "Page d’accueil"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/nom-du-projet/visuel-2.jpg",
       "alt": "Version mobile",
       "titre": "Sur mobile"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/nom-du-projet/visuel-3.jpg",
       "alt": "",
       "titre": "Détail"
     }

@@ -22,42 +22,42 @@
     "reponse": "Un site qui a l’énergie d’un flyer : des dégradés aux couleurs du logo, une typographie massive et des animations qui bougent comme sur la piste. Derrière, un espace d’administration permet à l’équipe de publier seule ses événements, ses archives et ses interviews."
   },
   "teinte": "#1a2733",
-  "image": "hero.jpg",
-  "video": "hero.mp4",
+  "image": "/medias/mmcp/hero.jpg",
+  "video": "/medias/mmcp/hero.mp4",
   "lien": "https://mmcp.ch",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/mmcp/visuel-1.jpg",
       "alt": "Accueil du site : « Make moves, create peace » autour de l’affiche du dernier événement",
       "titre": "L’accueil"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/mmcp/visuel-2.jpg",
       "alt": "Le logo MMCP et ses trois points sur un dégradé violet, rose et orange",
       "titre": "L’ouverture"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/mmcp/visuel-3.jpg",
       "alt": "Galerie photo d’une soirée du collectif",
       "titre": "Retour en images"
     },
     {
-      "src": "visuel-4.jpg",
+      "src": "/medias/mmcp/visuel-4.jpg",
       "alt": "Grille des interviews d’artistes de la scène hip-hop",
       "titre": "Les interviews"
     },
     {
-      "src": "visuel-5.jpg",
+      "src": "/medias/mmcp/visuel-5.jpg",
       "alt": "Page merch avec le t-shirt et la casquette MMCP",
       "titre": "Le merch"
     },
     {
-      "src": "visuel-6.jpg",
+      "src": "/medias/mmcp/visuel-6.jpg",
       "alt": "Bandeau des workshops réalisés avec les artistes invités",
       "titre": "Les collaborations"
     },
     {
-      "src": "visuel-7.jpg",
+      "src": "/medias/mmcp/visuel-7.jpg",
       "alt": "Menu plein écran avec le prochain événement",
       "titre": "Le menu"
     }
@@ -65,7 +65,7 @@
   "identite": {
     "texte": "Le logo du collectif en trois couleurs, des dégradés qui rappellent les lumières d’une soirée et une typographie massive, comme sur une affiche de battle.",
     "logo": {
-      "image": "logo.svg",
+      "image": "/medias/mmcp/logo.svg",
       "nom": "MMCP Collectif",
       "fond": "#0a0a0a"
     },

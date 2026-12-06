@@ -23,21 +23,21 @@
     "reponse": "Une identité douce et gourmande, prête pour l’enseigne, la carte et les gobelets, puis un site d’une page avec la carte du jour, les horaires et le plan d’accès."
   },
   "teinte": "#706c65",
-  "image": "hero.jpg",
+  "image": "/medias/cafe-noisette/hero.jpg",
   "lien": "#",
   "visuels": [
     {
-      "src": "visuel-1.jpg",
+      "src": "/medias/cafe-noisette/visuel-1.jpg",
       "alt": "Cappuccino mousseux",
       "titre": "La carte"
     },
     {
-      "src": "visuel-2.jpg",
+      "src": "/medias/cafe-noisette/visuel-2.jpg",
       "alt": "Cafés servis en terrasse",
       "titre": "Le comptoir"
     },
     {
-      "src": "visuel-3.jpg",
+      "src": "/medias/cafe-noisette/visuel-3.jpg",
       "alt": "Tasse de café noir",
       "titre": "Sachets et étiquettes"
     }
