@@ -8,6 +8,8 @@
  * n'a pas. On n'en garde que les champs texte utiles aux agents.
  */
 
+import { execFileSync } from 'node:child_process'
+
 export interface ProjetTexte {
   slug: string
   ordre: number
@@ -70,17 +72,45 @@ export async function chargerProjets(): Promise<ProjetTexte[]> {
 /** Adresse publique d'une page (avec « / » final, comme le sert l'hébergeur) */
 export const urlPage = (chemin: string) => `${siteUrl}${chemin === '/' ? '/' : `${chemin.replace(/\/$/, '')}/`}`
 
-/** Pages du site à lire, dans l'ordre (sitemap, llms.txt) */
+/**
+ * Date de dernière modification (AAAA-MM-JJ) des fichiers donnés : celle du dernier commit git
+ * qui les touche (lue au moment de `npm run generate`). Sans git (ou fichier jamais commité) :
+ * la date de génération.
+ */
+function derniereModif(fichiers: string[]): string {
+  const aujourdhui = new Date().toISOString().slice(0, 10)
+  try {
+    const date = execFileSync('git', ['log', '-1', '--format=%cs', '--', ...fichiers], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim()
+    return date || aujourdhui
+  } catch {
+    return aujourdhui
+  }
+}
+
+/** Pages du site à lire, dans l'ordre (sitemap, llms.txt), avec leur date de dernière modification */
 export async function pagesDuSite() {
   const projets = await chargerProjets()
+  // Contenu dont chaque page dépend (chemins depuis test-sepia/, où tourne `npm run generate`).
+  // Volontairement sans la mise en page (layouts, composants) : une retouche de style ne doit pas
+  // annoncer aux moteurs et agents que tout le contenu a changé
+  const communs = ['shared']
+  const fichesProjets = 'app/projets'
   return [
-    { chemin: '/', titre: 'Accueil', resume: 'Présentation du studio, expertises, témoignages et questions fréquentes.' },
-    { chemin: '/projets', titre: 'Projets', resume: `Les ${projets.length} réalisations du studio, filtrables par savoir-faire.` },
-    { chemin: '/services', titre: 'Services', resume: 'Sites vitrines, e-commerce, identité visuelle, photo & vidéo, en détail.' },
-    { chemin: '/contact', titre: 'Contact', resume: 'Écrire au studio pour parler d’un projet.' },
-    { chemin: '/mentions-legales', titre: 'Mentions légales', resume: 'Éditeur, hébergement, propriété intellectuelle, protection des données.' },
-    ...projets.map((p) => ({ chemin: `/projets/${p.slug}`, titre: `Projet : ${p.titre}`, resume: p.description })),
-  ]
+    { chemin: '/', titre: 'Accueil', resume: 'Présentation du studio, expertises, témoignages et questions fréquentes.', sources: ['app/pages/index.vue', fichesProjets, ...communs] },
+    { chemin: '/projets', titre: 'Projets', resume: `Les ${projets.length} réalisations du studio, filtrables par savoir-faire.`, sources: ['app/pages/projets/index.vue', fichesProjets, ...communs] },
+    { chemin: '/services', titre: 'Services', resume: 'Sites vitrines, e-commerce, identité visuelle, photo & vidéo, en détail.', sources: ['app/pages/services.vue', 'app/utils/services.ts', ...communs] },
+    { chemin: '/contact', titre: 'Contact', resume: 'Écrire au studio pour parler d’un projet.', sources: ['app/pages/contact.vue', ...communs] },
+    { chemin: '/mentions-legales', titre: 'Mentions légales', resume: 'Éditeur, hébergement, propriété intellectuelle, protection des données.', sources: ['app/pages/mentions-legales.vue', ...communs] },
+    ...projets.map((p) => ({
+      chemin: `/projets/${p.slug}`,
+      titre: `Projet : ${p.titre}`,
+      resume: p.description,
+      sources: [`app/projets/${p.slug}.json`, `public/medias/${p.slug}`],
+    })),
+  ].map(({ sources, ...page }) => ({ ...page, lastmod: derniereModif(sources) }))
 }
 
 /** Contact et réseaux réels (les « # » encore à remplir sont écartés) */
