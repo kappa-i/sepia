@@ -1,7 +1,5 @@
 {
   "$schema": "./_schema.json",
-  "ordre": 4,
-  "accueil": true,
   "titre": "Studio Lin",
   "tags": [
     "Site vitrine"
@@ -9,19 +7,10 @@
   "annee": "2025",
   "date": "2025-06",
   "description": "Un site épuré pour un studio d’architecture, où les projets respirent : grandes images, typographie discrète et navigation sans friction.",
-  "fiche": {
-    "client": "Studio Lin",
-    "secteur": "Architecture d’intérieur",
-    "role": [
-      "Site vitrine"
-    ]
-  },
-  "recit": {
-    "defi": "Le studio présentait ses réalisations dans un PDF envoyé sur demande. Les clients potentiels ne trouvaient rien en cherchant son nom.",
-    "reponse": "Un site vitrine épuré, construit autour des photos des projets, rapide à charger et facile à mettre à jour par l’équipe à chaque nouveau chantier."
-  },
-  "teinte": "#b7b7b8",
+  "ordre": 4,
+  "accueil": false,
   "image": "/medias/studio-lin/hero.jpg",
+  "teinte": "#b7b7b8",
   "lien": "#",
   "visuels": [
     {
@@ -40,12 +29,23 @@
       "titre": "Le studio"
     }
   ],
+  "fiche": {
+    "client": "Studio Lin",
+    "secteur": "Architecture d’intérieur",
+    "role": [
+      "Site vitrine"
+    ]
+  },
+  "recit": {
+    "defi": "Le studio présentait ses réalisations dans un PDF envoyé sur demande. Les clients potentiels ne trouvaient rien en cherchant son nom.",
+    "reponse": "Un site vitrine épuré, construit autour des photos des projets, rapide à charger et facile à mettre à jour par l’équipe à chaque nouveau chantier."
+  },
   "identite": {
     "texte": "Une identité qui s'efface derrière l'architecture : un monogramme fin, des gris de béton et une seule touche de lin.",
     "logo": {
-      "monogramme": "SL",
-      "nom": "Studio Lin",
       "fond": "#8c8a84",
+      "nom": "Studio Lin",
+      "monogramme": "SL",
       "encre": "#f4f2ee"
     },
     "couleurs": [
@@ -69,16 +69,15 @@
     "typos": [
       {
         "nom": "Chillax",
-        "famille": "var(--font-sans)",
+        "serif": false,
         "usage": "Titres, plans, interface",
         "fond": "#1e1e1c",
         "encre": "#f4f2ee"
       },
       {
         "nom": "Instrument Serif",
-        "famille": "var(--font-serif)",
-        "usage": "Noms des projets",
         "serif": true,
+        "usage": "Noms des projets",
         "fond": "#d8cbb3",
         "encre": "#1e1e1c"
       }
