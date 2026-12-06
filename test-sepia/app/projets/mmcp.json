@@ -1,28 +1,15 @@
 {
   "$schema": "./_schema.json",
-  "ordre": 0,
-  "accueil": true,
   "titre": "MMCP Collectif",
   "tags": [
     "Site vitrine"
   ],
   "annee": "2026",
   "description": "Le site du collectif lausannois de hip-hop MMCP (Make Moves, Create Peace) : battles, ateliers, interviews et transmission de la culture urbaine. Un site vitrine animé, que le collectif met à jour seul grâce à un espace d’administration.",
-  "fiche": {
-    "client": "MMCP Collectif",
-    "secteur": "Culture hip-hop, danse",
-    "role": [
-      "Site vitrine",
-      "Animations",
-      "Gestion de contenu"
-    ]
-  },
-  "recit": {
-    "defi": "Le collectif vivait surtout sur Instagram. Les événements, les interviews et les photos de battles se perdaient dans le fil, et rien ne présentait le projet de fond : faire de Lausanne un vrai lieu de la culture hip-hop.",
-    "reponse": "Un site qui a l’énergie d’un flyer : des dégradés aux couleurs du logo, une typographie massive et des animations qui bougent comme sur la piste. Derrière, un espace d’administration permet à l’équipe de publier seule ses événements, ses archives et ses interviews."
-  },
-  "teinte": "#1a2733",
+  "ordre": 1,
+  "accueil": true,
   "image": "/medias/mmcp/hero.jpg",
+  "teinte": "#1a2733",
   "video": "/medias/mmcp/hero.mp4",
   "lien": "https://mmcp.ch",
   "visuels": [
@@ -62,12 +49,25 @@
       "titre": "Le menu"
     }
   ],
+  "fiche": {
+    "client": "MMCP Collectif",
+    "secteur": "Culture hip-hop, danse",
+    "role": [
+      "Site vitrine",
+      "Animations",
+      "Gestion de contenu"
+    ]
+  },
+  "recit": {
+    "defi": "Le collectif vivait surtout sur Instagram. Les événements, les interviews et les photos de battles se perdaient dans le fil, et rien ne présentait le projet de fond : faire de Lausanne un vrai lieu de la culture hip-hop.",
+    "reponse": "Un site qui a l’énergie d’un flyer : des dégradés aux couleurs du logo, une typographie massive et des animations qui bougent comme sur la piste. Derrière, un espace d’administration permet à l’équipe de publier seule ses événements, ses archives et ses interviews."
+  },
   "identite": {
     "texte": "Le logo du collectif en trois couleurs, des dégradés qui rappellent les lumières d’une soirée et une typographie massive, comme sur une affiche de battle.",
     "logo": {
       "image": "/medias/mmcp/logo.svg",
-      "nom": "MMCP Collectif",
-      "fond": "#0a0a0a"
+      "fond": "#0a0a0a",
+      "nom": "MMCP Collectif"
     },
     "couleurs": [
       {
@@ -90,18 +90,19 @@
     "typos": [
       {
         "nom": "Arial Black",
-        "famille": "'Arial Black', sans-serif",
+        "serif": false,
         "usage": "Titres",
         "fond": "#0a0a0a",
         "encre": "#ffffff"
       },
       {
         "nom": "Inter",
-        "famille": "Inter, system-ui, sans-serif",
+        "serif": false,
         "usage": "Textes, interface",
         "fond": "#ee8d05",
         "encre": "#0a0a0a"
       }
     ]
-  }
+  },
+  "temoignage": {}
 }
