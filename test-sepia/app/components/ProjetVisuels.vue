@@ -22,6 +22,15 @@ const root = ref<HTMLElement>()
 const actuel = ref(0)
 const statique = ref(false)
 
+// Format de chaque visuel (largeur / hauteur), lu sur l'image une fois chargée : le cadre
+// prend la forme de l'image, sans recadrage ni bandes. 16:10 en attendant.
+const formats = ref<Record<number, number>>({})
+const mesurer = (n: number, media: HTMLImageElement | HTMLVideoElement) => {
+  const w = media instanceof HTMLVideoElement ? media.videoWidth : media.naturalWidth
+  const h = media instanceof HTMLVideoElement ? media.videoHeight : media.naturalHeight
+  if (w && h) formats.value[n] = w / h
+}
+
 // Réglages du couloir (unités = « un visuel » de défilement)
 const TRAJET = 1.8 // durée du trajet d'un visuel, du fond jusqu'à nous
 const ECART = 1 // décalage entre deux visuels qui se suivent
@@ -42,6 +51,8 @@ let ctx: ReturnType<typeof $gsap.context> | undefined
 let deformer: (() => void) | undefined
 const plans = new Map<HTMLElement, PlanCourbe>()
 onMounted(() => {
+  // Images déjà chargées avant l'hydratation : leur événement « load » est passé
+  root.value?.querySelectorAll<HTMLImageElement | HTMLVideoElement>('.visuel > img, .visuel > video').forEach((m, n) => mesurer(n, m))
   if (reduit()) {
     statique.value = true
     return
@@ -332,10 +343,10 @@ onBeforeUnmount(() => {
         v-for="(v, n) in visuels"
         :key="n"
         class="visuel"
-        :style="{ zIndex: visuels.length - n }"
+        :style="{ zIndex: visuels.length - n, aspectRatio: statique ? undefined : (formats[n] ?? 16 / 10) }"
       >
-        <video v-if="v.video && !leger" :src="v.video" :poster="taille(v.src, 1600)" autoplay muted loop playsinline aria-hidden="true" />
-        <NuxtImg v-else :src="v.src" format="webp" sizes="sm:130vw md:72vw lg:72vw xl:72vw fhd:72vw" :alt="v.alt" loading="lazy" />
+        <video v-if="v.video && !leger" :src="v.video" :poster="taille(v.src, 1600)" autoplay muted loop playsinline aria-hidden="true" @loadedmetadata="mesurer(n, $event.target as HTMLVideoElement)" />
+        <NuxtImg v-else :src="v.src" format="webp" sizes="sm:130vw md:72vw lg:72vw xl:72vw fhd:72vw" :alt="v.alt" loading="lazy" @load="mesurer(n, $event.target as HTMLImageElement)" />
         <!-- Sans animation, la légende animée est masquée : chaque visuel garde son titre -->
         <figcaption v-if="statique && v.titre" class="label legende-statique">{{ v.titre }}</figcaption>
       </figure>
@@ -385,7 +396,6 @@ onBeforeUnmount(() => {
   margin: 0;
   overflow: hidden;
   border-radius: clamp(10px, 1.1vw, 18px);
-  background: var(--line);
   visibility: hidden;
   will-change: transform, opacity;
 }
@@ -419,9 +429,8 @@ onBeforeUnmount(() => {
 /* Tailles à pleine échelle ; posé devant nous, un visuel en fait environ 60 %.
    Limitées aussi par la hauteur : posé, il doit tenir dans l'écran */
 .visuel {
-  /* Tous en paysage 16:10 (l'image est recadrée pour remplir) */
+  /* Le format suit celui de l'image (voir formats) ; 16:10 en attendant qu'elle charge */
   width: min(72vw, 190svh);
-  aspect-ratio: 16 / 10;
 }
 .legende {
   position: absolute;
@@ -484,9 +493,7 @@ onBeforeUnmount(() => {
 .statique .visuel > img,
 .statique .visuel > video {
   height: auto;
-  aspect-ratio: 16 / 10;
   border-radius: clamp(10px, 1.1vw, 18px);
-  background: var(--line);
 }
 .legende-statique {
   display: block;

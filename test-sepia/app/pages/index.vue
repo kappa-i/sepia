@@ -187,9 +187,9 @@ onBeforeUnmount(() => ctx?.revert())
         </div>
       </div>
       <!-- Un visuel de projet, à côté du texte -->
-      <NuxtLink :to="`/projets/${projetsAccueil[0]!.slug}`" class="presentation-image visuel" :aria-label="projetsAccueil[0]!.titre">
-        <NuxtImg :src="projetsAccueil[0]!.image" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" :alt="`${projetsAccueil[0]!.titre} — ${projetsAccueil[0]!.tags.join(', ')}`" loading="lazy" />
-      </NuxtLink>
+      <div class="presentation-image visuel">
+        <NuxtImg src="/medias/accueil/presentation.jpg" width="1920" height="1080" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" alt="Un site réalisé par Sepia, affiché sur un ordinateur portable" loading="lazy" />
+      </div>
     </section>
 
     <!-- ——— Expertises : une image, un texte, en alternance ——— -->
@@ -394,19 +394,17 @@ p {
 .pilule:hover .fleche {
   transform: translateX(0.3em);
 }
-/* Cadre d'image : le média le remplit */
+/* Cadre d'image : il prend le format de l'image (pas de recadrage, pas de fond en attente) */
 .visuel {
   position: relative;
   display: block;
   overflow: hidden;
-  background: var(--fond-accueil);
 }
 .visuel img,
 .visuel video {
   display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
 }
 
 /* Feuille posée sur le bas de la pièce : elle la chevauche de la hauteur de ses coins
@@ -437,7 +435,6 @@ p {
 .presentation-image {
   grid-column: 1 / span 6;
   grid-row: 2;
-  aspect-ratio: 4 / 3;
   margin-top: 8vh;
   border-radius: 6px;
 }
@@ -474,7 +471,6 @@ p {
 }
 .expertise-image {
   grid-column: 1 / span 6;
-  aspect-ratio: 5 / 4;
   border-radius: 6px;
 }
 .expertise-texte {
