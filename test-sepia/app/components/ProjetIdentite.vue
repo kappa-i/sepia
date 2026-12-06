@@ -212,6 +212,13 @@ onBeforeUnmount(() => {
   max-height: 50%;
   object-fit: contain;
 }
+/* Sur grand écran, le logo prend plus de place dans le bandeau */
+@media (min-width: 761px) {
+  .logo-img {
+    width: min(70%, 1100px);
+    max-height: 66%;
+  }
+}
 .logo-nom {
   font-size: var(--text-sm);
   letter-spacing: 0.3em;
@@ -312,6 +319,10 @@ onBeforeUnmount(() => {
   }
   .bandeau {
     aspect-ratio: 4 / 3;
+  }
+  .logo-img {
+    width: 80%;
+    max-height: 60%;
   }
   .palette {
     flex-wrap: wrap;
