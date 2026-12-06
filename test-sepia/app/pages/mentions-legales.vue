@@ -2,7 +2,7 @@
 /**
  * Mentions légales et protection des données (droit suisse : nLPD, en vigueur depuis le
  * 1er septembre 2023). Les informations de l'éditeur et de l'hébergeur viennent de
- * utils/site.ts. À faire relire par un juriste avant la mise en ligne.
+ * shared/utils/site.ts. À faire relire par un juriste avant la mise en ligne.
  */
 useSeoMeta({
   title: 'Mentions légales — Sepia',
@@ -277,7 +277,7 @@ p:last-child {
   color: var(--muted);
 }
 
-/* Champ encore à compléter (voir utils/site.ts) : bien visible */
+/* Champ encore à compléter (voir shared/utils/site.ts) : bien visible */
 .manque {
   color: var(--accent);
   font-style: italic;

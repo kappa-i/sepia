@@ -1,8 +1,18 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { fileURLToPath } from 'node:url'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   css: ['~/assets/css/main.css'],
+  nitro: {
+    // Fiches projet lisibles par le serveur (fichiers pour les agents, voir server/utils/agents.ts)
+    serverAssets: [{ baseName: 'projets', dir: fileURLToPath(new URL('./app/projets', import.meta.url)) }],
+    // Fichiers pour les agents (IA, moteurs), écrits en statique par `npm run generate`
+    prerender: {
+      routes: ['/sitemap.xml', '/llms.txt', '/index.md', '/mcp/site.json'],
+    },
+  },
   app: {
     head: {
       htmlAttrs: { lang: 'fr' },

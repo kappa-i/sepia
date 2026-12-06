@@ -10,7 +10,20 @@ ErrorDocument 404 /404.html
   RewriteCond %{HTTPS} off
   RewriteCond %{HTTP:X-Forwarded-Proto} !https
   RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # Agents (IA) qui demandent du Markdown (« Accept: text/markdown ») : l'accueil leur est
+  # servi en Markdown (index.md, généré par server/routes/index.md.ts) plutôt qu'en HTML
+  RewriteCond %{HTTP:Accept} text/markdown [NC]
+  RewriteRule ^(index\.html)?$ /index.md [L]
 </IfModule>
+
+# Serveur MCP (mcp/index.php) : l'adresse /mcp/ l'exécute
+DirectoryIndex index.html index.php
+
+# Types des fichiers pour les agents
+AddType "text/markdown; charset=utf-8" .md
+AddType "text/plain; charset=utf-8" .txt
+AddType "application/xml; charset=utf-8" .xml
 
 # Compression des textes (pages, styles, scripts)
 <IfModule mod_deflate.c>
@@ -25,8 +38,14 @@ ErrorDocument 404 /404.html
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   # Pages HTML et données : toujours revérifiées, pour voir tout de suite une mise à jour
-  <FilesMatch "\.(html|json)$">
+  <FilesMatch "\.(html|json|md|txt|xml)$">
     Header set Cache-Control "no-cache"
+  </FilesMatch>
+  # Pages : en-tête Link (RFC 8288) vers le résumé pour les agents (llms.txt) et la version
+  # Markdown de l'accueil ; « Vary: Accept » car l'accueil change selon ce que demande le client
+  <FilesMatch "\.(html|md)$">
+    Header set Link "</llms.txt>; rel=\"describedby\"; type=\"text/plain\", </index.md>; rel=\"alternate\"; type=\"text/markdown\"; title=\"Accueil en Markdown\", </sitemap.xml>; rel=\"sitemap\"; type=\"application/xml\""
+    Header append Vary Accept
   </FilesMatch>
   # Images et vidéos : un mois
   <FilesMatch "\.(jpe?g|png|webp|avif|gif|svg|mp4|webm|ico)$">

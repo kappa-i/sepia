@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Services : une section par service (utils/services.ts), chacune avec son ancre
+ * Services : une section par service (utils/services.ts, textes dans shared/utils/services-liste.ts), chacune avec son ancre
  * (/services#sites-vitrines…) : les « En savoir plus » de l'accueil y mènent directement.
  * TODO : textes provisoires, à relire
  */
@@ -21,7 +21,14 @@ useHead({
         itemListElement: services.map((s, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          item: { '@type': 'Service', name: s.nom, description: s.texte, areaServed: ville || 'Lausanne' },
+          item: {
+            '@type': 'Service',
+            '@id': `${siteUrl}/services/#${s.id}`,
+            name: s.nom,
+            description: s.texte,
+            areaServed: ville || 'Lausanne',
+            provider: { '@id': idOrganisation, '@type': 'Organization', name: 'Sepia', url: `${siteUrl}/` },
+          },
         })),
       }),
     },
