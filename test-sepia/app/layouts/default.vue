@@ -176,17 +176,12 @@ onMounted(() => {
 
     <!-- Accueil : ligne discrète en bas de l'écran télé (pas en bas de la page) -->
     <div v-if="accueil" ref="miniFooter" class="mini-footer grid label" :inert="menuOuvert">
-      <!-- Même page que « À propos » dans le menu -->
-      <NuxtLink to="/a-propos" class="mini-apropos"><span class="link">À propos de Sepia</span></NuxtLink>
-      <!-- Au centre : invite à défiler vers la présentation (sous l'écran) -->
+      <!-- Au centre : invite à défiler vers la présentation (sous l'écran). Contact est dans le
+           menu et dans la page, plus besoin de le répéter ici -->
       <a href="#presentation" class="mini-cta mini-projets" @click.prevent="decouvrir">
         <span class="link">Découvrir le studio</span>
         <span class="mini-fleche mini-bas" aria-hidden="true">↓</span>
       </a>
-      <!-- Les réseaux sont sur la page Contact -->
-      <nav class="footer-links" aria-label="Contact">
-        <NuxtLink to="/contact" class="mini-cta"><span class="link">Contact</span></NuxtLink>
-      </nav>
     </div>
 
     <!-- Footer (pas sur les pages projet qui finissent sur « Projet suivant », ni sur Contact
@@ -237,23 +232,12 @@ onMounted(() => {
   padding-block: var(--gutter);
   color: rgba(237, 234, 226, 0.55);
 }
-.mini-footer > :first-child {
-  grid-column: 1 / span 3;
-}
 /* Survol : le trait commun à tous les liens (.link, voir main.css) */
-.mini-apropos {
-  justify-self: start;
-  white-space: nowrap;
-}
 .mini-cta {
   color: var(--bg);
 }
-/* Contact, à droite : après « Tous les projets » (colonnes 5 à 8), sinon il passe à la ligne */
-.mini-footer .footer-links {
-  grid-column: 9 / -1;
-}
 .mini-projets {
-  grid-column: 5 / span 4;
+  grid-column: 1 / -1;
   justify-self: center;
   display: inline-flex;
   align-items: baseline;
@@ -504,20 +488,8 @@ sup {
   .tagline {
     flex-wrap: wrap;
   }
-  .footer-bottom > :first-child,
-  .mini-footer > :first-child {
+  .footer-bottom > :first-child {
     grid-column: 1 / span 2;
-  }
-  .mini-footer .footer-links {
-    grid-column: 3 / -1;
-    justify-content: flex-end;
-  }
-  /* Mobile : pas de place au centre, le lien passe sur sa propre ligne au-dessus */
-  .mini-projets {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    justify-self: start;
-    margin-bottom: 0.8em;
   }
   .footer-links {
     grid-column: 1 / -1;

@@ -1,3 +1,5 @@
+<!-- Page mise de côté : le « - » devant le nom du fichier la fait ignorer par Nuxt (pas de /a-propos).
+     Pour la remettre : renommer en a-propos.vue et la rajouter au menu (components/SiteMenu.vue). -->
 <script setup lang="ts">
 // TODO : contenu à venir (présentation du studio, façon de travailler…)
 useSeoMeta({

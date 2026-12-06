@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
 
     <ProjetVisuels v-if="projet.visuels?.length" id="visuels" :visuels="projet.visuels" />
 
-    <ProjetIdentite v-if="projet.identite" id="identite" :identite="projet.identite" />
+    <ProjetIdentite v-if="projet.identite" id="identite" :identite="projet.identite" :titre="projet.titre" />
 
     <!-- Les mots du client, en grand, pour finir la feuille -->
     <figure v-if="projet.temoignage" id="temoignage" class="temoignage grid">

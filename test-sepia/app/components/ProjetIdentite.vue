@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
- * L'identité du projet en une planche : logo, palette (présentée comme une mire de télé,
- * clin d'œil au thème du site) et typographies, dans des cases arrondies.
- * Les cases se dévoilent en cascade à l'arrivée, les barres de la mire tombent une à une.
+ * L'identité du projet, présentée comme un cahier de marque, sans cases ni étiquettes :
+ * le logo sur un grand bandeau, la palette en aplats (la première couleur domine, comme
+ * dans l'usage), puis les typographies montrées en situation (le nom du projet, une phrase).
  * Clic sur une couleur : son code est copié.
  */
 import type { Identite } from '~/utils/projets'
 
-const props = defineProps<{ identite: Identite }>()
+const props = defineProps<{ identite: Identite; titre: string }>()
 
 const { $gsap } = useNuxtApp()
 // Mouvement réduit ou mode léger (voir useLeger) : pas d'animation
@@ -34,8 +34,10 @@ async function copier(hex: string) {
   }
 }
 
-// Extrait d'alphabet pour les spécimens
-const ALPHABET = 'Aa Bb Cc Dd Ee Ff Gg Hh Ii Jj Kk 0123456789'
+// Texte d'exemple : la première typo (titres) écrit le nom du projet, les suivantes une phrase
+const PHRASE = 'Portez ce vieux whisky au juge blond qui fume, 0123456789'
+// Largeur des aplats : la première couleur domine, les suivantes de moins en moins
+const POIDS = [5, 3, 2, 1.4, 1, 1]
 
 // Typos du projet : une police fournie en fichier est chargée sur la page (@font-face) ;
 // sinon la famille indiquée, sinon celle du site. Repli : sans ou serif du site.
@@ -67,20 +69,33 @@ let ctx: ReturnType<typeof $gsap.context> | undefined
 onMounted(() => {
   if (reduit()) return
   ctx = $gsap.context(() => {
-    const tl = $gsap.timeline({ scrollTrigger: { trigger: root.value!, start: 'top 75%', once: true } })
-    // Cases : dévoilées de bas en haut, en cascade
+    const tl = $gsap.timeline({ scrollTrigger: { trigger: root.value!, start: 'top 70%', once: true } })
+    // Bandeau du logo : dévoilé de bas en haut, le logo arrive juste après
     tl.fromTo(
-      '.case',
+      '.bandeau',
       { clipPath: 'inset(100% 0% 0% 0%)' },
-      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.1, ease: 'power4.out', stagger: 0.1, clearProps: 'clipPath' },
-    )
-      // Logo : arrive en grandissant légèrement
-      .from('.logo-mono, .logo-img', { scale: 0.8, opacity: 0, duration: 1, ease: 'power3.out' }, 0.3)
-      // Mire : les barres tombent une à une, puis la bande en damier
-      .from('.barre', { scaleY: 0, duration: 0.9, ease: 'expo.out', stagger: 0.07 }, 0.25)
-      .from('.damier', { scaleX: 0, duration: 0.8, ease: 'expo.out' }, 0.6)
-      // Spécimens : le « Aa » monte
-      .from('.specimen', { yPercent: 40, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.12 }, 0.4)
+      { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.2, ease: 'power4.out', clearProps: 'clipPath' },
+    ).from('.logo-mono, .logo-img, .logo-nom', { y: 30, opacity: 0, duration: 1, ease: 'power3.out', stagger: 0.08 }, 0.35)
+    // Aplats : posés l'un après l'autre, de gauche à droite
+    $gsap.from('.aplat', {
+      scaleX: 0,
+      transformOrigin: 'left',
+      duration: 1,
+      ease: 'expo.out',
+      stagger: 0.08,
+      scrollTrigger: { trigger: '.palette', start: 'top 80%', once: true },
+    })
+    // Spécimens : chaque ligne monte à son tour
+    $gsap.utils.toArray<HTMLElement>('.typo').forEach((el) => {
+      $gsap.from(el.querySelectorAll('.typo-infos, .specimen'), {
+        y: 40,
+        opacity: 0,
+        duration: 1,
+        ease: 'power3.out',
+        stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      })
+    })
   }, root.value)
 })
 onBeforeUnmount(() => {
@@ -96,8 +111,8 @@ onBeforeUnmount(() => {
       <p v-if="identite.texte">{{ identite.texte }}</p>
     </header>
 
-    <!-- Logo -->
-    <div class="case logo" :style="{ background: identite.logo.fond, color: identite.logo.encre ?? encre(identite.logo.fond) }">
+    <!-- Logo, seul sur un grand bandeau de sa couleur -->
+    <div class="bandeau" :style="{ background: identite.logo.fond, color: identite.logo.encre ?? encre(identite.logo.fond) }">
       <!-- Fichier du logo (SVG, PNG) ; sinon monogramme et nom en texte -->
       <img
         v-if="identite.logo.image"
@@ -109,42 +124,40 @@ onBeforeUnmount(() => {
         <span class="logo-mono serif">{{ identite.logo.monogramme }}</span>
         <span v-if="identite.logo.nom" class="logo-nom">{{ identite.logo.nom }}</span>
       </template>
-      <span class="label coin">Logo</span>
     </div>
 
-    <!-- Palette en mire -->
-    <div class="case mire" role="group" aria-label="Palette de couleurs">
-      <div class="barres">
-        <button
-          v-for="c in identite.couleurs"
-          :key="c.hex"
-          type="button"
-          class="barre"
-          :style="{ background: c.hex, color: encre(c.hex) }"
-          :aria-label="`${c.nom}, ${c.hex} : copier le code`"
-          @click="copier(c.hex)"
+    <!-- Palette : des aplats de largeurs différentes, nom et code dessous -->
+    <div class="palette" role="group" aria-label="Palette de couleurs">
+      <button
+        v-for="(c, i) in identite.couleurs"
+        :key="c.hex"
+        type="button"
+        class="couleur"
+        :style="{ flexGrow: POIDS[i] ?? 1 }"
+        :aria-label="`${c.nom}, ${c.hex} : copier le code`"
+        @click="copier(c.hex)"
+      >
+        <span class="aplat" :style="{ background: c.hex }" />
+        <span class="couleur-nom">{{ c.nom }}</span>
+        <span class="couleur-hex">{{ copiee === c.hex ? 'Copié' : c.hex }}</span>
+      </button>
+    </div>
+
+    <!-- Typographies, en situation -->
+    <div class="typos">
+      <div v-for="(t, i) in typos" :key="t.nom" class="typo grid">
+        <div class="typo-infos">
+          <span class="typo-nom">{{ t.nom }}</span>
+          <span class="typo-usage">{{ t.usage }}</span>
+        </div>
+        <p
+          class="specimen"
+          :class="{ serif: t.serif, titre: i === 0 }"
+          :style="{ fontFamily: t.css }"
         >
-          <span class="label barre-nom">{{ c.nom }}</span>
-          <span class="label barre-hex">{{ copiee === c.hex ? 'Copié' : c.hex }}</span>
-        </button>
+          {{ i === 0 ? titre : PHRASE }}
+        </p>
       </div>
-      <div class="damier" aria-hidden="true" />
-    </div>
-
-    <!-- Typographies -->
-    <div
-      v-for="(t, i) in typos"
-      :key="t.nom"
-      class="case typo"
-      :class="i % 2 ? 'droite' : 'gauche'"
-      :style="{ background: t.fond, color: t.encre }"
-    >
-      <span class="specimen" :class="{ serif: t.serif }" :style="{ fontFamily: t.css }">Aa</span>
-      <div class="typo-infos">
-        <span class="typo-nom">{{ t.nom }}</span>
-        <span class="label">{{ t.usage }}</span>
-      </div>
-      <span class="alphabet" :class="{ serif: t.serif }" :style="{ fontFamily: t.css }">{{ ALPHABET }}</span>
     </div>
   </section>
 </template>
@@ -152,7 +165,6 @@ onBeforeUnmount(() => {
 <style scoped>
 .identite {
   padding-block: 14vh 4vh;
-  row-gap: var(--gap);
 }
 .tete {
   grid-column: 1 / -1;
@@ -160,7 +172,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   align-items: baseline;
   gap: 2em;
-  margin-bottom: 4vh;
+  margin-bottom: 6vh;
 }
 .tete .label {
   opacity: 0.6;
@@ -173,167 +185,149 @@ onBeforeUnmount(() => {
   letter-spacing: -0.01em;
 }
 
-/* Cases de la planche : coins arrondis (squircle si possible) */
-.case {
-  position: relative;
-  overflow: hidden;
-  border-radius: clamp(12px, 1.4vw, 24px);
-  corner-shape: squircle;
-}
-@supports (corner-shape: squircle) {
-  .case {
-    border-radius: clamp(24px, 2.8vw, 48px);
-  }
-}
-.coin {
-  position: absolute;
-  left: 1.4em;
-  top: 1.2em;
-  opacity: 0.7;
-}
-
-/* Logo */
-.logo {
-  grid-column: 1 / span 7;
-  aspect-ratio: 16 / 11;
+/* Logo : grand bandeau plein, angles discrets comme les visuels du site */
+.bandeau {
+  grid-column: 1 / -1;
+  aspect-ratio: 21 / 9;
   display: grid;
   place-items: center;
   align-content: center;
-  gap: 0.6em;
+  gap: 0.8em;
+  border-radius: 6px;
+  overflow: hidden;
 }
 .logo-mono {
-  font-size: max(90px, 14vw);
+  font-size: max(90px, 13vw);
   line-height: 0.8;
   letter-spacing: -0.04em;
-}
-/* Fichier du logo : centré, sans déborder de la case */
-.logo-img {
-  width: min(60%, 560px);
-  max-height: 55%;
-  object-fit: contain;
-}
-.logo-nom {
-  font-size: var(--text-md);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-}
-
-/* Mire : barres de couleur, puis une bande en damier comme sur une mire de télé */
-.mire {
-  grid-column: 8 / -1;
-  display: flex;
-  flex-direction: column;
-  background: #111;
-}
-.barres {
-  flex: 1;
-  display: flex;
-}
-.barre {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  gap: 0.3em;
-  padding: 1em 0.8em;
-  border: 0;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transform-origin: top;
-  transition: flex 0.6s var(--ease);
-}
-.barre:hover,
-.barre:focus-visible {
-  flex: 1.7;
-}
-.barre:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -4px;
-}
-.barre-nom,
-.barre-hex {
-  white-space: nowrap;
-}
-.barre-hex {
-  opacity: 0.7;
-}
-.damier {
-  height: 9%;
-  min-height: 18px;
-  transform-origin: left;
-  background: repeating-linear-gradient(to right, #f4ede3 0 6.25%, #111 6.25% 12.5%);
-}
-
-/* Typographies */
-.typo {
-  aspect-ratio: 16 / 9;
-  display: grid;
-  grid-template-rows: 1fr auto auto;
-  gap: 1em;
-  padding: 1.6em;
-}
-.gauche {
-  grid-column: 1 / span 6;
-}
-.droite {
-  grid-column: 7 / -1;
-}
-.specimen {
-  align-self: center;
-  font-size: max(80px, 11vw);
-  line-height: 0.85;
-  letter-spacing: -0.04em;
-  font-weight: 500;
-}
-/* Typo serif d'un client : spécimen en italique, graisse normale (la classe .serif du site
-   n'est plus qu'une graisse légère de Chillax) */
-.specimen.serif,
-.alphabet.serif {
-  font-style: italic;
-  font-weight: 400;
 }
 .logo-mono.serif {
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
 }
-.typo-infos {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 1em;
-  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-  padding-top: 0.9em;
+/* Fichier du logo : centré, sans déborder du bandeau */
+.logo-img {
+  width: min(50%, 560px);
+  max-height: 50%;
+  object-fit: contain;
 }
-.typo-infos .label {
-  opacity: 0.7;
+.logo-nom {
+  font-size: var(--text-sm);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+
+/* Palette */
+.palette {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: var(--gap);
+  margin-top: 16vh;
+}
+.couleur {
+  flex-basis: 0;
+  min-width: 0;
+  display: grid;
+  gap: 0.35em;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: copy;
+}
+.aplat {
+  display: block;
+  height: max(160px, 30vh);
+  margin-bottom: 0.9em;
+  border-radius: 6px;
+  /* Une couleur proche du fond reste visible */
+  box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.08);
+}
+.couleur:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+.couleur-nom {
+  font-size: var(--text-sm);
+}
+.couleur-hex {
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Typographies : une ligne par typo, le nom à gauche, la police en usage à droite */
+.typos {
+  grid-column: 1 / -1;
+  margin-top: 16vh;
+  border-top: 1px solid var(--line);
+}
+.typo {
+  padding: 5vh 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+  /* La grille du site a déjà ses marges : ici elle s'aligne sur la section */
+  padding-inline: 0;
+}
+.typo-infos {
+  grid-column: 1 / span 3;
+  display: grid;
+  gap: 0.3em;
 }
 .typo-nom {
-  font-size: var(--text-md);
+  font-size: var(--text-sm);
+}
+.typo-usage {
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.specimen {
+  grid-column: 5 / -1;
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.15;
   letter-spacing: -0.02em;
 }
-.alphabet {
-  font-size: var(--text-sm);
-  opacity: 0.7;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.specimen.titre {
+  font-size: max(54px, 8vw);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  font-weight: 500;
+}
+/* Typo serif d'un client : en italique, graisse normale (la classe .serif du site
+   n'est plus qu'une graisse légère de Chillax) */
+.specimen.serif {
+  font-style: italic;
+  font-weight: 400;
 }
 
 @media (max-width: 760px) {
   .tete {
     flex-direction: column;
   }
-  .logo,
-  .mire,
-  .gauche,
-  .droite {
+  .bandeau {
+    aspect-ratio: 4 / 3;
+  }
+  .palette {
+    flex-wrap: wrap;
+  }
+  .couleur {
+    flex: 1 1 40% !important;
+  }
+  .aplat {
+    height: 22vh;
+  }
+  .typo-infos,
+  .specimen {
     grid-column: 1 / -1;
   }
-  .mire {
-    aspect-ratio: 4 / 3;
+  .specimen {
+    margin-top: 2vh;
   }
 }
 </style>

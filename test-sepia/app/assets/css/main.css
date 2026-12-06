@@ -54,12 +54,6 @@ body {
   line-height: 1.4;
 }
 
-/* Accueil : fond blanc cassé sous l'écran télé (le reste du site garde le papier --bg).
-   Sur le body, pour que la marge avant le footer et le rebond du défilement suivent */
-body.page-accueil {
-  background: #f5f1ea;
-}
-
 html.no-scroll,
 html.no-scroll body {
   height: 100%;

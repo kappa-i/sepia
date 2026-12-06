@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Ecran, Projet } from '~/utils/projets'
+import type { Ecran } from '~/utils/projets'
 
 // Accueil : l'écran télé en plein écran (les projets en vedette), puis une page d'agence riche
 // en images et pensée pour le référencement : présentation (titre H1 visible), expertises, témoignages,
@@ -8,16 +8,17 @@ import type { Ecran, Projet } from '~/utils/projets'
 definePageMeta({ accueil: true, overlayHeader: true })
 
 const description =
-  'Agence de design & web à Lausanne : création de sites vitrines, de boutiques en ligne et d’identités visuelles sur mesure pour indépendants, PME et startups.'
+  'Agence de design & web à Lausanne : création de sites vitrines, de boutiques en ligne, d’identités visuelles, shootings photo et vidéos sur mesure pour indépendants, PME et startups.'
 useSeoMeta({
-  title: 'Sepia — Agence web & design à Lausanne : sites vitrines, e-commerce, identité visuelle',
+  title: 'Sepia - Agence web & design à Lausanne : sites vitrines, e-commerce, identité visuelle',
   description,
-  ogTitle: 'Sepia — Agence de design & web à Lausanne',
+  ogTitle: 'Sepia - Agence de design & web à Lausanne',
   ogDescription: description,
 })
 
 const { $gsap } = useNuxtApp()
 const { reduit } = useLeger()
+const NuxtLink = resolveComponent('NuxtLink')
 const root = ref<HTMLElement>()
 
 // Dernier écran : pas encore d'image, juste la neige d'une télé qui attend son programme
@@ -35,43 +36,8 @@ const ecrans: Ecran[] = [
 
 // TODO : relire tous les textes de la page (contenu provisoire, à valider)
 
-// ——— Expertises : chacune illustrée par un projet qui la pratique ———
-/**
- * Un projet qui porte ce savoir-faire, pris si possible parmi ceux qui n'illustrent pas déjà
- * une autre expertise (accueil d'abord, puis tous), et un de ses visuels
- */
-const dejaPris = new Set<string>()
-function illustrer(tag: string) {
-  const porte = (p: Projet) => p.tags.some((t) => t.toLowerCase() === tag.toLowerCase())
-  const candidats = [...projetsAccueil, ...projets].filter(porte)
-  const p = candidats.find((x) => !dejaPris.has(x.slug)) ?? candidats[0] ?? projetsAccueil[0]!
-  dejaPris.add(p.slug)
-  const v = p.visuels?.find((x) => x.src)
-  return { projet: p, image: v?.src ?? p.image }
-}
-const expertises = [
-  {
-    nom: 'Sites vitrines',
-    tag: 'Site vitrine',
-    texte:
-      'Un site sur mesure qui présente votre activité et donne envie de vous contacter. Pensé pour le référencement dès la maquette, rapide sur mobile, et simple à mettre à jour vous-même.',
-    inclus: ['Design sur mesure', 'Développement', 'Référencement', 'Mises à jour faciles'],
-  },
-  {
-    nom: 'E-commerce',
-    tag: 'E-commerce',
-    texte:
-      'Une boutique en ligne construite autour de vos produits : un catalogue clair, un paiement sécurisé et une gestion des commandes qui ne vous prend pas vos journées.',
-    inclus: ['Catalogue', 'Paiement en ligne', 'Livraison', 'Suivi des commandes'],
-  },
-  {
-    nom: 'Identité visuelle',
-    tag: 'Identité',
-    texte:
-      'Logo, couleurs, typographies : une image cohérente et reconnaissable, déclinée de votre site à vos réseaux sociaux et à vos supports imprimés.',
-    inclus: ['Logo', 'Palette', 'Typographies', 'Charte graphique'],
-  },
-].map((e) => ({ ...e, ...illustrer(e.tag) }))
+// ——— Expertises : les services (utils/services.ts), chacun illustré par un projet ———
+const expertises = services
 
 // ——— Témoignages : ceux des fiches projet (CMS) ———
 const avis = projets.filter((p) => p.temoignage).slice(0, 3)
@@ -99,9 +65,6 @@ const faq = [
     r: 'Le studio est basé à Lausanne et travaille avec des indépendants, des PME et des startups de toute la Suisse romande, en rendez-vous ou à distance.',
   },
 ]
-
-// Fond blanc cassé (voir main.css), seulement sur l'accueil
-useHead({ bodyAttrs: { class: 'page-accueil' } })
 
 // Données structurées : l'agence (service professionnel local) et la FAQ
 useHead({
@@ -164,7 +127,7 @@ onBeforeUnmount(() => ctx?.revert())
 <template>
   <div ref="root" class="accueil">
     <section class="hero" aria-label="Projets à l'écran" data-header-clair>
-      <ProjectScreen :items="ecrans" :interval="7" />
+      <ProjectScreen :items="ecrans" :interval="5" />
     </section>
     <!-- La page se pose sur la pièce de la télé comme une feuille (coins du haut arrondis) -->
     <div class="feuille">
@@ -205,14 +168,22 @@ onBeforeUnmount(() => ctx?.revert())
         <h2 id="titre-expertises" class="titre-h2">
           <span class="masque"><span>Expertises</span></span>
         </h2>
-        <p class="tete-note monte">Trois métiers, une seule équipe : votre site et votre image avancent ensemble.</p>
+        <div class="tete-note monte">
+          <NuxtLink to="/services" class="lien"><span class="link">Tous nos services</span> <span aria-hidden="true">→</span></NuxtLink>
+        </div>
       </div>
       <ol class="expertises">
         <li v-for="(e, i) in expertises" :key="e.nom" class="expertise grid" :class="{ inverse: i % 2 }">
-          <NuxtLink :to="`/projets/${e.projet.slug}`" class="expertise-image visuel" :aria-label="`Exemple : ${e.projet.titre}`">
-            <img :src="e.image" :alt="`${e.nom} — projet ${e.projet.titre}`" loading="lazy" />
-            <span class="label expertise-legende">Exemple · {{ e.projet.titre }}</span>
-          </NuxtLink>
+          <!-- Lien vers le projet d'exemple, s'il y en a un (sinon simple image) -->
+          <component
+            :is="e.projet ? NuxtLink : 'div'"
+            :to="e.projet ? `/projets/${e.projet.slug}` : undefined"
+            class="expertise-image visuel"
+            :aria-label="e.projet ? `Exemple : ${e.projet.titre}` : undefined"
+          >
+            <img :src="e.image" :alt="e.projet ? `${e.nom} — projet ${e.projet.titre}` : e.nom" loading="lazy" />
+            <span v-if="e.projet" class="label expertise-legende">Exemple · {{ e.projet.titre }}</span>
+          </component>
           <div class="expertise-texte">
             <span class="label num monte">{{ numero(i) }}</span>
             <h3 class="expertise-nom monte">{{ e.nom }}</h3>
@@ -220,6 +191,9 @@ onBeforeUnmount(() => ctx?.revert())
             <ul class="inclus monte">
               <li v-for="x in e.inclus" :key="x" class="label">{{ x }}</li>
             </ul>
+            <NuxtLink :to="`/services#${e.id}`" class="lien monte" :aria-label="`En savoir plus : ${e.nom}`">
+              <span class="link">En savoir plus</span> <span aria-hidden="true">→</span>
+            </NuxtLink>
           </div>
         </li>
       </ol>
@@ -343,9 +317,19 @@ p {
 .tete-note {
   grid-column: 9 / -1;
   justify-self: end;
+  display: grid;
+  justify-items: end;
+  gap: 1.2em;
   text-align: right;
   max-width: 24em;
   color: var(--muted);
+}
+.tete-note .lien {
+  color: var(--fg);
+}
+.expertise-texte .lien {
+  margin-top: 0.4em;
+  color: var(--fg);
 }
 .lien {
   font-weight: 500;
@@ -404,7 +388,7 @@ p {
   border-radius: var(--rayon-feuille) var(--rayon-feuille) 0 0;
   /* Coins en squircle (arrondi continu) quand le navigateur le permet, comme les pages projet */
   corner-shape: squircle;
-  background: #f5f1ea;
+  background: var(--bg);
 }
 .presentation {
   padding-top: 20vh;
@@ -520,7 +504,7 @@ p {
   gap: 3em;
   padding: 2.2em;
   border-radius: 6px;
-  background: #ebe5db;
+  background: rgba(255, 255, 255, 0.22);
 }
 .avis-citation {
   margin: 0;
@@ -639,6 +623,7 @@ p {
   }
   .tete-note {
     justify-self: start;
+    justify-items: start;
     text-align: left;
   }
   .presentation-image {
