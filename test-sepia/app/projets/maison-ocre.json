@@ -1,7 +1,5 @@
 {
   "$schema": "./_schema.json",
-  "ordre": 1,
-  "accueil": true,
   "titre": "Maison Ocre",
   "tags": [
     "Identité",
@@ -10,20 +8,10 @@
   "annee": "2026",
   "date": "2026-02",
   "description": "Une identité chaleureuse et un site vitrine qui met en scène les pièces de la maison, pensé pour donner envie de pousser la porte de la boutique.",
-  "fiche": {
-    "client": "Maison Ocre",
-    "secteur": "Céramique",
-    "role": [
-      "Identité visuelle",
-      "Site vitrine"
-    ]
-  },
-  "recit": {
-    "defi": "Une marque connue de ses clients fidèles, mais sans image commune : un logo dessiné à la main, des couleurs différentes sur chaque support, et un site vieillissant.",
-    "reponse": "Une identité chaleureuse tirée de la terre et de la cuisson, déclinée en un système simple, puis un site vitrine qui met les pièces au premier plan et donne envie de venir à l’atelier."
-  },
-  "teinte": "#71451e",
+  "ordre": 4,
+  "accueil": true,
   "image": "/medias/maison-ocre/hero.jpg",
+  "teinte": "#71451e",
   "lien": "#",
   "visuels": [
     {
@@ -42,12 +30,24 @@
       "titre": "Les ateliers"
     }
   ],
+  "fiche": {
+    "client": "Maison Ocre",
+    "secteur": "Céramique",
+    "role": [
+      "Identité visuelle",
+      "Site vitrine"
+    ]
+  },
+  "recit": {
+    "defi": "Une marque connue de ses clients fidèles, mais sans image commune : un logo dessiné à la main, des couleurs différentes sur chaque support, et un site vieillissant.",
+    "reponse": "Une identité chaleureuse tirée de la terre et de la cuisson, déclinée en un système simple, puis un site vitrine qui met les pièces au premier plan et donne envie de venir à l’atelier."
+  },
   "identite": {
     "texte": "Des terres cuites, de la chaux et du lin : une identité qui sent la maison, avec un monogramme dessiné comme un sceau.",
     "logo": {
-      "monogramme": "MO",
-      "nom": "Maison Ocre",
       "fond": "#c8955a",
+      "nom": "Maison Ocre",
+      "monogramme": "MO",
       "encre": "#2a1a10"
     },
     "couleurs": [
@@ -71,15 +71,14 @@
     "typos": [
       {
         "nom": "Instrument Serif",
-        "famille": "var(--font-serif)",
-        "usage": "Titres, noms des pièces",
         "serif": true,
+        "usage": "Titres, noms des pièces",
         "fond": "#5a3420",
         "encre": "#efe6d8"
       },
       {
         "nom": "Chillax",
-        "famille": "var(--font-sans)",
+        "serif": false,
         "usage": "Textes, interface",
         "fond": "#efe6d8",
         "encre": "#5a3420"
