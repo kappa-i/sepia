@@ -1,7 +1,7 @@
 {
   "$schema": "./_schema.json",
   "ordre": 1,
-  "accueil": false,
+  "accueil": true,
   "titre": "Compagnon",
   "tags": [
     "Application"

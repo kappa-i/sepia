@@ -89,10 +89,10 @@ content:
         label: Teinte
         type: string
         required: true
-        description: Couleur proche de la dominante de l'image, affichée le temps qu'elle charge. Ex. #a8542a.
+        description: "Couleur proche de la dominante de l'image, affichée le temps qu'elle charge. Ex. #a8542a."
         pattern:
           regex: "^#[0-9a-fA-F]{6}$"
-          message: Couleur au format #rrggbb.
+          message: "Couleur au format #rrggbb."
       - name: video
         label: Vidéo
         type: file
@@ -196,7 +196,7 @@ content:
                 description: Couleur de la case du logo.
                 pattern:
                   regex: "^#[0-9a-fA-F]{6}$"
-                  message: Couleur au format #rrggbb.
+                  message: "Couleur au format #rrggbb."
               - name: nom
                 label: Nom
                 type: string
@@ -211,7 +211,7 @@ content:
                 description: Facultatif. Par défaut, clair ou sombre selon le fond.
                 pattern:
                   regex: "^$|^#[0-9a-fA-F]{6}$"
-                  message: Couleur au format #rrggbb.
+                  message: "Couleur au format #rrggbb."
           - name: couleurs
             label: Palette
             type: object
@@ -232,7 +232,7 @@ content:
                 required: true
                 pattern:
                   regex: "^#[0-9a-fA-F]{6}$"
-                  message: Couleur au format #rrggbb.
+                  message: "Couleur au format #rrggbb."
           - name: typos
             label: Typographies
             type: object
@@ -270,14 +270,14 @@ content:
                 required: true
                 pattern:
                   regex: "^#[0-9a-fA-F]{6}$"
-                  message: Couleur au format #rrggbb.
+                  message: "Couleur au format #rrggbb."
               - name: encre
                 label: Couleur du texte
                 type: string
                 required: true
                 pattern:
                   regex: "^#[0-9a-fA-F]{6}$"
-                  message: Couleur au format #rrggbb.
+                  message: "Couleur au format #rrggbb."
 
       # ——— Témoignage ———
       - name: temoignage
