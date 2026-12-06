@@ -1,0 +1,105 @@
+{
+  "$schema": "./_schema.json",
+  "ordre": 1,
+  "accueil": false,
+  "titre": "Compagnon",
+  "tags": [
+    "Application"
+  ],
+  "annee": "2026",
+  "date": "2026-11",
+  "description": "Un assistant personnel d’organisation, installé sur le téléphone comme une application. On lui écrit en vrac, il comprend, range les tâches et les échéances, puis revient vers nous au bon moment avec un brief le matin et un bilan le soir.",
+  "fiche": {
+    "client": "Projet du studio",
+    "secteur": "Organisation personnelle",
+    "role": [
+      "Conception",
+      "Application web & mobile",
+      "Intelligence artificielle"
+    ]
+  },
+  "recit": {
+    "defi": "Les cours, le travail et la vie perso s’éparpillaient entre carnets, applis et notes mentales. Résultat : des oublis, et du stress à l’approche de chaque échéance. Aucune appli de tâches ne donnait envie d’y tout noter.",
+    "reponse": "Un seul point d’entrée, sous forme de conversation : on écrit ou on dicte comme ça vient, l’IA en tire les tâches et les dates, et montre toujours ce qu’elle a compris, corrigeable d’un geste. Une vue agenda sert à relire la semaine, et des notifications rappellent ce qui approche, sans store ni abonnement."
+  },
+  "teinte": "#ebe9e7",
+  "image": "hero.jpg",
+  "video": "hero.mp4",
+  "visuels": [
+    {
+      "src": "visuel-0.jpg",
+      "alt": "Vue Aujourd’hui : la tâche en cours, la météo et ce qui arrive bientôt",
+      "titre": "Aujourd’hui"
+    },
+    {
+      "src": "visuel-1.jpg",
+      "alt": "Écran de conversation : « Dis-le en vrac. Je m’occupe du reste. »",
+      "titre": "Dis-le en vrac"
+    },
+    {
+      "src": "visuel-2.jpg",
+      "alt": "Agenda de la semaine avec les cours importés et les tâches",
+      "titre": "La semaine"
+    },
+    {
+      "src": "visuel-3.jpg",
+      "alt": "Agenda du mois, filtré par catégories",
+      "titre": "Le mois"
+    },
+    {
+      "src": "visuel-4.jpg",
+      "alt": "Réglages : IA, emploi du temps, notifications et thèmes de couleur",
+      "titre": "Les réglages"
+    }
+  ],
+  "identite": {
+    "texte": "Une orbe de lumière, la présence calme d’un assistant. Elle prend la couleur du thème choisi : citron par défaut, océan, lavande, pêche ou graphite, et même une couleur à soi.",
+    "logo": {
+      "image": "logo.svg",
+      "nom": "Compagnon",
+      "fond": "#111111"
+    },
+    "couleurs": [
+      {
+        "nom": "Nuit",
+        "hex": "#111111"
+      },
+      {
+        "nom": "Citron",
+        "hex": "#dbf06c"
+      },
+      {
+        "nom": "Océan",
+        "hex": "#8fd3ff"
+      },
+      {
+        "nom": "Lavande",
+        "hex": "#cbb8ff"
+      },
+      {
+        "nom": "Pêche",
+        "hex": "#ffb38a"
+      },
+      {
+        "nom": "Graphite",
+        "hex": "#f2d24b"
+      }
+    ],
+    "typos": [
+      {
+        "nom": "Funnel Display",
+        "fichier": "funnel-display.woff2",
+        "usage": "Titres",
+        "fond": "#15231d",
+        "encre": "#f3f4ef"
+      },
+      {
+        "nom": "Geist",
+        "fichier": "geist.woff2",
+        "usage": "Textes, interface",
+        "fond": "#dbf06c",
+        "encre": "#15231d"
+      }
+    ]
+  }
+}

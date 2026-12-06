@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="50 70 3000 560">
+<!-- L'orbe de Compagnon dans les cinq thèmes de l'app : citron, océan, lavande, pêche, graphite -->
+<defs>
+<radialGradient id="shade" cx="0.5" cy="0.2" r="0.85"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.4"/></radialGradient>
+<radialGradient id="light" cx="0.34" cy="0.24" r="0.42"><stop offset="0" stop-color="#fff" stop-opacity="0.5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="42"/></filter>
+<filter id="soft" x="-50%" y="-200%" width="200%" height="500%"><feGaussianBlur stdDeviation="26"/></filter>
+<radialGradient id="halo-citron" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#dbf06c" stop-opacity="0.26"/><stop offset="1" stop-color="#dbf06c" stop-opacity="0"/></radialGradient>
+<radialGradient id="body-citron" cx="0.36" cy="0.3" r="0.82"><stop offset="0" stop-color="#f1f9c7"/><stop offset="0.55" stop-color="#dbf06c"/><stop offset="1" stop-color="#889543"/></radialGradient>
+<clipPath id="clip-citron"><circle cx="310.0" cy="330" r="250"/></clipPath>
+<radialGradient id="halo-ocean" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#8fd3ff" stop-opacity="0.26"/><stop offset="1" stop-color="#8fd3ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="body-ocean" cx="0.36" cy="0.3" r="0.82"><stop offset="0" stop-color="#d4eeff"/><stop offset="0.55" stop-color="#8fd3ff"/><stop offset="1" stop-color="#59839e"/></radialGradient>
+<clipPath id="clip-ocean"><circle cx="930.0" cy="330" r="250"/></clipPath>
+<radialGradient id="halo-lavande" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#cbb8ff" stop-opacity="0.26"/><stop offset="1" stop-color="#cbb8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="body-lavande" cx="0.36" cy="0.3" r="0.82"><stop offset="0" stop-color="#ebe4ff"/><stop offset="0.55" stop-color="#cbb8ff"/><stop offset="1" stop-color="#7e729e"/></radialGradient>
+<clipPath id="clip-lavande"><circle cx="1550.0" cy="330" r="250"/></clipPath>
+<radialGradient id="halo-peche" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffb38a" stop-opacity="0.26"/><stop offset="1" stop-color="#ffb38a" stop-opacity="0"/></radialGradient>
+<radialGradient id="body-peche" cx="0.36" cy="0.3" r="0.82"><stop offset="0" stop-color="#ffe2d3"/><stop offset="0.55" stop-color="#ffb38a"/><stop offset="1" stop-color="#9e6f56"/></radialGradient>
+<clipPath id="clip-peche"><circle cx="2170.0" cy="330" r="250"/></clipPath>
+<radialGradient id="halo-graphite" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#f2d24b" stop-opacity="0.26"/><stop offset="1" stop-color="#f2d24b" stop-opacity="0"/></radialGradient>
+<radialGradient id="body-graphite" cx="0.36" cy="0.3" r="0.82"><stop offset="0" stop-color="#faeebb"/><stop offset="0.55" stop-color="#f2d24b"/><stop offset="1" stop-color="#96822e"/></radialGradient>
+<clipPath id="clip-graphite"><circle cx="2790.0" cy="330" r="250"/></clipPath>
+</defs>
+<circle cx="310.0" cy="330" r="400" fill="url(#halo-citron)"/>
+<ellipse cx="310.0" cy="592" rx="170" ry="28" fill="#889543" opacity="0.55" filter="url(#soft)"/>
+<g clip-path="url(#clip-citron)"><circle cx="310.0" cy="330" r="250" fill="url(#body-citron)"/>
+<g filter="url(#blur)"><circle cx="208.0" cy="235" r="150" fill="#f1f9c7" opacity="0.9"/><circle cx="438.0" cy="355" r="125" fill="#dbf06c" opacity="0.9"/><circle cx="338.0" cy="510" r="155" fill="#7d893e" opacity="0.85"/></g>
+<circle cx="310.0" cy="330" r="250" fill="url(#shade)"/><circle cx="310.0" cy="330" r="250" fill="url(#light)"/></g>
+<circle cx="310.0" cy="330" r="248" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+<circle cx="930.0" cy="330" r="400" fill="url(#halo-ocean)"/>
+<ellipse cx="930.0" cy="592" rx="170" ry="28" fill="#59839e" opacity="0.55" filter="url(#soft)"/>
+<g clip-path="url(#clip-ocean)"><circle cx="930.0" cy="330" r="250" fill="url(#body-ocean)"/>
+<g filter="url(#blur)"><circle cx="828.0" cy="235" r="150" fill="#d4eeff" opacity="0.9"/><circle cx="1058.0" cy="355" r="125" fill="#8fd3ff" opacity="0.9"/><circle cx="958.0" cy="510" r="155" fill="#527891" opacity="0.85"/></g>
+<circle cx="930.0" cy="330" r="250" fill="url(#shade)"/><circle cx="930.0" cy="330" r="250" fill="url(#light)"/></g>
+<circle cx="930.0" cy="330" r="248" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+<circle cx="1550.0" cy="330" r="400" fill="url(#halo-lavande)"/>
+<ellipse cx="1550.0" cy="592" rx="170" ry="28" fill="#7e729e" opacity="0.55" filter="url(#soft)"/>
+<g clip-path="url(#clip-lavande)"><circle cx="1550.0" cy="330" r="250" fill="url(#body-lavande)"/>
+<g filter="url(#blur)"><circle cx="1448.0" cy="235" r="150" fill="#ebe4ff" opacity="0.9"/><circle cx="1678.0" cy="355" r="125" fill="#cbb8ff" opacity="0.9"/><circle cx="1578.0" cy="510" r="155" fill="#746991" opacity="0.85"/></g>
+<circle cx="1550.0" cy="330" r="250" fill="url(#shade)"/><circle cx="1550.0" cy="330" r="250" fill="url(#light)"/></g>
+<circle cx="1550.0" cy="330" r="248" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+<circle cx="2170.0" cy="330" r="400" fill="url(#halo-peche)"/>
+<ellipse cx="2170.0" cy="592" rx="170" ry="28" fill="#9e6f56" opacity="0.55" filter="url(#soft)"/>
+<g clip-path="url(#clip-peche)"><circle cx="2170.0" cy="330" r="250" fill="url(#body-peche)"/>
+<g filter="url(#blur)"><circle cx="2068.0" cy="235" r="150" fill="#ffe2d3" opacity="0.9"/><circle cx="2298.0" cy="355" r="125" fill="#ffb38a" opacity="0.9"/><circle cx="2198.0" cy="510" r="155" fill="#91664f" opacity="0.85"/></g>
+<circle cx="2170.0" cy="330" r="250" fill="url(#shade)"/><circle cx="2170.0" cy="330" r="250" fill="url(#light)"/></g>
+<circle cx="2170.0" cy="330" r="248" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+<circle cx="2790.0" cy="330" r="400" fill="url(#halo-graphite)"/>
+<ellipse cx="2790.0" cy="592" rx="170" ry="28" fill="#96822e" opacity="0.55" filter="url(#soft)"/>
+<g clip-path="url(#clip-graphite)"><circle cx="2790.0" cy="330" r="250" fill="url(#body-graphite)"/>
+<g filter="url(#blur)"><circle cx="2688.0" cy="235" r="150" fill="#faeebb" opacity="0.9"/><circle cx="2918.0" cy="355" r="125" fill="#f2d24b" opacity="0.9"/><circle cx="2818.0" cy="510" r="155" fill="#8a782b" opacity="0.85"/></g>
+<circle cx="2790.0" cy="330" r="250" fill="url(#shade)"/><circle cx="2790.0" cy="330" r="250" fill="url(#light)"/></g>
+<circle cx="2790.0" cy="330" r="248" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="4"/>
+</svg>

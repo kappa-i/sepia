@@ -17,6 +17,8 @@ export interface Service {
   inclus: string[]
   /** Page Services uniquement (l'accueil reste court) : le service raconté plus en détail */
   recit: string[]
+  /** Facultatif : image imposée (chemin depuis public/), à la place du visuel du projet d'exemple */
+  image?: string
 }
 
 export const listeServices: Service[] = [
@@ -42,6 +44,19 @@ export const listeServices: Service[] = [
     recit: [
       'Une bonne boutique ne se remarque pas : on y trouve vite ce qu’on cherche, on comprend le prix, la livraison, et on paie sans hésiter. C’est ce parcours qu’on construit en premier, autour de vos produits.',
       'Paiement, frais de port, stocks, e-mails de confirmation : on met en place uniquement les outils dont vous avez besoin, puis on vous accompagne pour que la gestion des commandes reste une affaire de quelques minutes par jour.',
+    ],
+  },
+  {
+    id: 'applications',
+    nom: 'Applications',
+    tags: ['Application', 'Application web', 'Application mobile'],
+    image: '/medias/compagnon/hero.jpg',
+    texte:
+      'Une application web ou mobile pensée pour un usage précis : outil interne, espace client ou assistant du quotidien. Simple à prendre en main, installable sur le téléphone, et qui fait gagner du temps chaque jour.',
+    inclus: ['Conception', 'Application web & mobile', 'Notifications', 'Intelligence artificielle'],
+    recit: [
+      'Une bonne application part d’un geste qu’on répète trop souvent : noter une tâche, suivre une demande, retrouver une information. On commence par observer ce geste, puis on dessine l’écran le plus court possible pour l’accomplir.',
+      'On la développe ensuite pour le navigateur et le téléphone, installable sans passer par les stores, avec les notifications, la synchronisation et, quand c’est utile, une intelligence artificielle qui comprend ce qu’on lui écrit. Vous la testez au fil de la construction, et elle évolue avec vous.',
     ],
   },
   {

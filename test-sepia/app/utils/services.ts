@@ -28,10 +28,10 @@ function illustrer(services: Service[]) {
     return { s, projet }
   })
   return avecProjet.map(({ s, projet }) => {
-    if (projet) return { ...s, projet: projet as Projet | undefined, image: visuel(projet) }
+    if (projet) return { ...s, projet: projet as Projet | undefined, image: s.image ?? visuel(projet) }
     const autre = tous.find((x) => !pris.has(x.slug)) ?? tous[0]!
     pris.add(autre.slug)
-    return { ...s, projet: undefined as Projet | undefined, image: visuel(autre) }
+    return { ...s, projet: undefined as Projet | undefined, image: s.image ?? visuel(autre) }
   })
 }
 

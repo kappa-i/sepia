@@ -35,7 +35,8 @@ async function copier(hex: string) {
 }
 
 // Texte d'exemple : la première typo (titres) écrit le nom du projet, les suivantes une phrase
-const PHRASE = 'Portez ce vieux whisky au juge blond qui fume, 0123456789'
+// courte qui contient toutes les lettres de l'alphabet (et des accents), puis les chiffres
+const PHRASE = 'Voix ambiguë d’un cœur qui au zéphyr préfère les jattes de kiwis. 0123456789'
 // Largeur des aplats : la première couleur domine, les suivantes de moins en moins
 const POIDS = [5, 3, 2, 1.4, 1, 1]
 
@@ -215,8 +216,8 @@ onBeforeUnmount(() => {
 /* Sur grand écran, le logo prend plus de place dans le bandeau */
 @media (min-width: 761px) {
   .logo-img {
-    width: min(70%, 1100px);
-    max-height: 66%;
+    width: min(86%, 1500px);
+    max-height: 70%;
   }
 }
 .logo-nom {
@@ -321,8 +322,8 @@ onBeforeUnmount(() => {
     aspect-ratio: 4 / 3;
   }
   .logo-img {
-    width: 80%;
-    max-height: 60%;
+    width: 90%;
+    max-height: 66%;
   }
   .palette {
     flex-wrap: wrap;
