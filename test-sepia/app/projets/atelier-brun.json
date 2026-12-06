@@ -1,7 +1,5 @@
 {
   "$schema": "./_schema.json",
-  "ordre": 1,
-  "accueil": true,
   "titre": "Atelier Brun",
   "tags": [
     "E-commerce"
@@ -9,20 +7,10 @@
   "annee": "2026",
   "date": "2026-05",
   "description": "Une boutique en ligne sur mesure pour un atelier artisanal : fiches produit soignées, paiement simple et gestion des stocks au quotidien.",
-  "fiche": {
-    "client": "Atelier Brun",
-    "secteur": "Artisanat du cuir",
-    "role": [
-      "Site e-commerce",
-      "Photographie produit"
-    ]
-  },
-  "recit": {
-    "defi": "L’atelier vendait surtout sur les marchés et par messages. Les commandes se perdaient, les stocks se tenaient sur un carnet, et rien en ligne ne montrait la qualité du travail.",
-    "reponse": "Une boutique sur mesure, pensée comme la vitrine de l’atelier : des fiches produit qui racontent chaque pièce, un paiement en deux étapes, et un suivi des stocks que l’équipe gère seule au quotidien."
-  },
-  "teinte": "#715e4f",
+  "ordre": 3,
+  "accueil": true,
   "image": "/medias/atelier-brun/hero.jpg",
+  "teinte": "#715e4f",
   "video": "/medias/atelier-brun/hero.mp4",
   "lien": "#",
   "visuels": [
@@ -47,12 +35,24 @@
       "titre": "Les carnets"
     }
   ],
+  "fiche": {
+    "client": "Atelier Brun",
+    "secteur": "Artisanat du cuir",
+    "role": [
+      "Site e-commerce",
+      "Photographie produit"
+    ]
+  },
+  "recit": {
+    "defi": "L’atelier vendait surtout sur les marchés et par messages. Les commandes se perdaient, les stocks se tenaient sur un carnet, et rien en ligne ne montrait la qualité du travail.",
+    "reponse": "Une boutique sur mesure, pensée comme la vitrine de l’atelier : des fiches produit qui racontent chaque pièce, un paiement en deux étapes, et un suivi des stocks que l’équipe gère seule au quotidien."
+  },
   "identite": {
     "texte": "Un monogramme marqué comme au fer sur le cuir, des tons de tannerie et deux typographies : une pour la clarté, une pour la main.",
     "logo": {
-      "monogramme": "AB",
-      "nom": "Atelier Brun",
       "fond": "#a8542a",
+      "nom": "Atelier Brun",
+      "monogramme": "AB",
       "encre": "#f1e7d6"
     },
     "couleurs": [
@@ -76,16 +76,15 @@
     "typos": [
       {
         "nom": "Chillax",
-        "famille": "var(--font-sans)",
+        "serif": false,
         "usage": "Titres, interface",
         "fond": "#22170f",
         "encre": "#f1e7d6"
       },
       {
         "nom": "Instrument Serif",
-        "famille": "var(--font-serif)",
-        "usage": "Noms des pièces, accents",
         "serif": true,
+        "usage": "Noms des pièces, accents",
         "fond": "#d8b67a",
         "encre": "#22170f"
       }
