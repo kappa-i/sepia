@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 // sommaire des pages projet ; un geste (molette, toucher) pendant le trajet reprend la main
 let descente: ReturnType<typeof $gsap.to> | undefined
 function decouvrir() {
-  const cible = document.getElementById('presentation')
+  const cible = document.getElementById('a-propos')
   if (!cible) return
   const y = cible.getBoundingClientRect().top + scrollY
   if (reduit()) return scrollTo(0, y)
@@ -186,7 +186,7 @@ onMounted(() => {
     <div v-if="accueil" ref="miniFooter" class="mini-footer grid label" :inert="menuOuvert">
       <!-- Au centre : invite à défiler vers la présentation (sous l'écran). Contact est dans le
            menu et dans la page, plus besoin de le répéter ici -->
-      <a href="#presentation" class="mini-cta mini-projets" @click.prevent="decouvrir">
+      <a href="#a-propos" class="mini-cta mini-projets" @click.prevent="decouvrir">
         <span class="link">Découvrir le studio</span>
         <span class="mini-fleche mini-bas" aria-hidden="true">↓</span>
       </a>
@@ -214,7 +214,7 @@ onMounted(() => {
           <BoutonLeger />
           <!-- À propos : la présentation du studio sur l'accueil (la page /a-propos est mise de côté) ;
                déjà sur l'accueil, on y descend en douceur -->
-          <NuxtLink to="/#presentation" class="link" @click="accueil && decouvrir()">À propos</NuxtLink>
+          <NuxtLink to="/#a-propos" class="link" @click="accueil && decouvrir()">À propos</NuxtLink>
           <NuxtLink to="/mentions-legales" class="link">Mentions légales</NuxtLink>
         </span>
       </div>

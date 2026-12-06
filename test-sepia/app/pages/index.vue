@@ -111,18 +111,18 @@ useHead({
 
 const numero = (i: number) => String(i + 1).padStart(2, '0')
 
-// Arrivée par « À propos » (/#presentation, lien du footer) : la page arrive en haut, puis
+// Arrivée par « À propos » (/#a-propos, lien du footer) : la page arrive en haut, puis
 // descend en douceur jusqu'à la présentation (comme les ancres de la page Services)
 const route = useRoute()
 const nuxtApp = useNuxtApp()
 const { defilerVers } = useDefilement()
 onMounted(() => {
-  if (route.hash !== '#presentation') return
+  if (route.hash !== '#a-propos') return
   let fait = false
   const aller = () => {
     if (fait) return
     fait = true
-    defilerVers('presentation')
+    defilerVers('a-propos')
   }
   nuxtApp.hooks.hookOnce('page:finish', aller)
   // Premier chargement : la page peut déjà être affichée
@@ -163,7 +163,7 @@ onBeforeUnmount(() => ctx?.revert())
     <div class="feuille">
 
     <!-- ——— Présentation : le titre de la page, visible ——— -->
-    <section id="presentation" class="presentation grid">
+    <section id="a-propos" class="presentation grid">
       <h1 class="titre-h1">
         <span class="masque"><span>Agence web &amp; design</span></span>
         <span class="masque"><span><span class="serif">à {{ ville || 'Lausanne' }}</span></span></span>
