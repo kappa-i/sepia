@@ -1,7 +1,5 @@
 {
   "$schema": "./_schema.json",
-  "ordre": 3,
-  "accueil": true,
   "titre": "Café Noisette",
   "tags": [
     "Identité",
@@ -10,20 +8,10 @@
   "annee": "2025",
   "date": "2025-11",
   "description": "Logo, palette et site vitrine pour un torréfacteur de quartier, avec la carte, les horaires et la réservation en deux clics.",
-  "fiche": {
-    "client": "Café Noisette",
-    "secteur": "Restauration",
-    "role": [
-      "Identité visuelle",
-      "Site vitrine"
-    ]
-  },
-  "recit": {
-    "defi": "Un nouveau café de quartier qui ouvrait dans six semaines, sans nom affiché, sans carte et sans présence en ligne.",
-    "reponse": "Une identité douce et gourmande, prête pour l’enseigne, la carte et les gobelets, puis un site d’une page avec la carte du jour, les horaires et le plan d’accès."
-  },
-  "teinte": "#706c65",
+  "ordre": 3,
+  "accueil": false,
   "image": "/medias/cafe-noisette/hero.jpg",
+  "teinte": "#706c65",
   "lien": "#",
   "visuels": [
     {
@@ -42,12 +30,24 @@
       "titre": "Sachets et étiquettes"
     }
   ],
+  "fiche": {
+    "client": "Café Noisette",
+    "secteur": "Restauration",
+    "role": [
+      "Identité visuelle",
+      "Site vitrine"
+    ]
+  },
+  "recit": {
+    "defi": "Un nouveau café de quartier qui ouvrait dans six semaines, sans nom affiché, sans carte et sans présence en ligne.",
+    "reponse": "Une identité douce et gourmande, prête pour l’enseigne, la carte et les gobelets, puis un site d’une page avec la carte du jour, les horaires et le plan d’accès."
+  },
   "identite": {
     "texte": "Une noisette pour logo, les bruns de la torréfaction et un vert d'enseigne de quartier : chaleureux sans être rétro.",
     "logo": {
-      "monogramme": "CN",
-      "nom": "Café Noisette",
       "fond": "#3b2416",
+      "nom": "Café Noisette",
+      "monogramme": "CN",
       "encre": "#f3e3c9"
     },
     "couleurs": [
@@ -71,16 +71,15 @@
     "typos": [
       {
         "nom": "Chillax",
-        "famille": "var(--font-sans)",
+        "serif": false,
         "usage": "Titres, carte, interface",
         "fond": "#2f5b4a",
         "encre": "#f3e3c9"
       },
       {
         "nom": "Instrument Serif",
-        "famille": "var(--font-serif)",
-        "usage": "Noms des cafés, ardoises",
         "serif": true,
+        "usage": "Noms des cafés, ardoises",
         "fond": "#f3e3c9",
         "encre": "#3b2416"
       }
