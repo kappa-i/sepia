@@ -265,6 +265,23 @@ const numero = (k: number) => String(k + 1).padStart(2, '0')
   color: var(--accent);
   opacity: 1;
 }
+/* Écran tactile : texte plus lisible et cibles à la taille d'un doigt (44 px au moins) */
+@media (hover: none) {
+  .sommaire {
+    font-size: var(--text-sm);
+  }
+  .pilule {
+    min-height: 48px;
+    padding: 0.75em 1.3em;
+  }
+  .liste {
+    padding: 0.4em;
+  }
+  .entree {
+    min-height: 48px;
+    padding: 0.85em 1.6em 0.85em 1em;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .sommaire,
   .liste,

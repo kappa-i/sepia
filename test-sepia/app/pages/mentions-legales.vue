@@ -128,10 +128,10 @@ const num = (id: string) => String(sections.findIndex((s) => s.id === id) + 1).p
           </p>
           <h3>Services tiers</h3>
           <p>
-            Les polices de caractères sont chargées depuis Google Fonts (Google, États-Unis) et Fontshare
-            (Indian Type Foundry, Inde). Pour les afficher, votre navigateur leur transmet votre adresse
-            IP. L’hébergeur enregistre aussi, comme tout serveur, des journaux techniques (adresse IP,
-            date, page demandée) utilisés pour la sécurité et le bon fonctionnement du site.
+            Les polices de caractères (Google Fonts, Fontshare) sont hébergées sur ce site : votre
+            navigateur ne contacte aucun service tiers pour les afficher. L’hébergeur enregistre, comme
+            tout serveur, des journaux techniques (adresse IP, date, page demandée) utilisés pour la
+            sécurité et le bon fonctionnement du site.
           </p>
           <h3>Vos droits</h3>
           <p>

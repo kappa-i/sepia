@@ -30,7 +30,8 @@ const suivant = computed(() => {
 })
 onMounted(() => (vus.value = marquerVu(projet.slug)))
 // Affiche de la vidéo du hero : la capture de l'accueil si on en vient, sinon la photo du projet
-const affiche = instantane.value ?? projet.image
+const { grand } = useMedia()
+const affiche = instantane.value ?? grand(projet.image)
 // Sections listées dans le sommaire flottant (seulement celles que la fiche remplit)
 const sections = [
   { id: 'intro', titre: 'Le projet' },
@@ -161,15 +162,22 @@ let ctx: ReturnType<typeof $gsap.context> | undefined
 onMounted(() => {
   const v = video.value
   if (v) {
-    const montrer = () => (videoPrete.value = true)
+    // Visible seulement quand elle joue vraiment (et, en venant de l'accueil, une fois calée
+    // au bon moment). Lecture refusée (iPhone en économie d'énergie, réseau trop lent) : elle
+    // reste cachée et l'image dessous reste affichée, plutôt qu'un rectangle noir
+    let calee = !videoTemps.value
+    const montrer = () => {
+      if (calee && !v.paused && v.readyState >= 2) videoPrete.value = true
+    }
+    v.addEventListener('playing', montrer)
+    v.addEventListener('timeupdate', montrer)
     if (videoTemps.value) {
-      // Reprise au moment exact où l'accueil l'a laissée ; visible une fois calée
-      v.addEventListener('seeked', montrer, { once: true })
+      // Reprise au moment exact où l'accueil l'a laissée
+      v.addEventListener('seeked', () => ((calee = true), montrer()), { once: true })
       v.currentTime = videoTemps.value
       videoTemps.value = 0
-    } else if (v.readyState >= 2) montrer()
-    else v.addEventListener('loadeddata', montrer, { once: true })
-    setTimeout(montrer, 1500) // au pire, on ne la cache pas plus longtemps
+    }
+    montrer()
   }
   instantane.value = null
   if (reduit()) {
@@ -274,6 +282,7 @@ onBeforeUnmount(() => {
         v-if="projet.video && !leger"
         ref="video"
         :src="projet.video"
+        :poster="grand(projet.image)"
         class="hero-img hero-video"
         :class="{ prete: videoPrete }"
         autoplay
@@ -282,7 +291,7 @@ onBeforeUnmount(() => {
         playsinline
         aria-hidden="true"
       />
-      <img v-else-if="projet.image" :src="projet.image" :alt="projet.titre" class="hero-img" />
+      <img v-else-if="projet.image" :src="grand(projet.image)" :alt="projet.titre" class="hero-img" />
       <div class="hero-titre">
         <h1>{{ projet.titre }}</h1>
         <!-- Savoir-faire et année : déjà dans la fiche sous l'intro ; seulement si elle manque -->

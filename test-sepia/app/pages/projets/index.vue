@@ -23,6 +23,7 @@ function passerRelais(v: HTMLVideoElement | null | undefined) {
   instantane.value = v && v.readyState >= 2 ? capturerVideo(v) : null
 }
 const root = ref<HTMLElement>()
+const { taille } = useMedia()
 
 // ——— Filtres ———
 const filtre = ref<string | null>(null)
@@ -50,6 +51,12 @@ function choisirVue(v: Vue) {
     localStorage.setItem(CLE_VUE, v)
   } catch {}
 }
+// Téléphone : grille et liste s'empilent pareil, une seule colonne. Pas de bascule, toujours
+// la grille (le choix mémorisé revient en repassant sur grand écran)
+const etroit = ref(false)
+const vueAffichee = computed<Vue>(() => (etroit.value ? 'grille' : vue.value))
+let mqEtroit: MediaQueryList | undefined
+const majEtroit = () => (etroit.value = !!mqEtroit?.matches)
 
 // ——— Apparition des visuels de la grille ———
 // Tant que le JS n'a pas démarré, les visuels s'affichent normalement ; ensuite, chacun est
@@ -153,6 +160,9 @@ onMounted(() => {
   try {
     if (localStorage.getItem(CLE_VUE) === 'liste') vue.value = 'liste'
   } catch {}
+  mqEtroit = matchMedia('(max-width: 760px)')
+  majEtroit()
+  mqEtroit.addEventListener('change', majEtroit)
   reduit = animReduite()
   if (reduit) return
   // Visuels : cachés jusqu'à leur arrivée à l'écran
@@ -182,13 +192,14 @@ onMounted(() => {
       .timeline({ delay: 0.15 })
       .from('.titre-masque > *', { yPercent: 110, duration: 1, ease: 'power4.out' })
       .from('.filtres > *, .tri, .vues', { y: 14, opacity: 0, duration: 0.6, ease: 'power3.out', stagger: 0.04 }, '-=0.6')
-    if (vue.value === 'liste') tl.from('.ligne', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, '-=0.5')
+    if (vueAffichee.value === 'liste') tl.from('.ligne', { y: 30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.06 }, '-=0.5')
   }, root.value)
 })
 onBeforeUnmount(() => {
   ctx?.revert()
   observateur?.disconnect()
   lecteur?.disconnect()
+  mqEtroit?.removeEventListener('change', majEtroit)
 })
 </script>
 
@@ -243,7 +254,7 @@ onBeforeUnmount(() => {
 
     <Transition name="vue" mode="out-in" @enter="observer">
       <!-- Grille : un visuel par projet, qui apparaît en se remettant d'aplomb (voir `reveler`) -->
-      <TransitionGroup v-if="vue === 'grille'" key="grille" tag="ul" name="carte" class="grille grid">
+      <TransitionGroup v-if="vueAffichee === 'grille'" key="grille" tag="ul" name="carte" class="grille grid">
         <li
           v-for="p in liste"
           :key="p.slug"
@@ -256,13 +267,14 @@ onBeforeUnmount(() => {
               <video
                 v-if="p.video && !leger"
                 :src="p.video"
+                :poster="taille(p.image, 1280)"
                 class="visuel-media"
                 muted
                 loop
                 playsinline
                 preload="auto"
               />
-              <img v-else :src="p.image" alt="" class="visuel-media" loading="lazy" />
+              <NuxtImg v-else :src="p.image" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" alt="" class="visuel-media" loading="lazy" />
             </span>
             <span class="carte-infos">
               <span class="carte-num label">{{ numero(p.slug) }}</span>
@@ -721,6 +733,10 @@ onBeforeUnmount(() => {
   .outils,
   .filtres {
     justify-content: flex-start;
+  }
+  /* Bascule Grille / Liste inutile : tout est sur une colonne (voir `vueAffichee`) */
+  .vues {
+    display: none;
   }
   /* Grille : une télé par ligne */
   .grille {

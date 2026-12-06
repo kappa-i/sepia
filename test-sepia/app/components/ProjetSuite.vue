@@ -35,6 +35,7 @@ const statique = ref(false)
 const scene = ref<HTMLElement>()
 const canvas = ref<HTMLCanvasElement>()
 const image = ref<HTMLImageElement>()
+const { grand } = useMedia()
 // true quand le rendu cathodique WebGL a pris le relais de l'image HTML
 const webgl = ref(false)
 
@@ -359,14 +360,14 @@ function taille() {
             v-else-if="projet.video && !leger"
             ref="video"
             :src="projet.video"
-            :poster="projet.image"
+            :poster="grand(projet.image)"
             autoplay
             muted
             loop
             playsinline
             aria-hidden="true"
           />
-          <img v-else-if="projet.image" ref="image" :src="projet.image" alt="" />
+          <img v-else-if="projet.image" ref="image" :src="grand(projet.image)" alt="" />
         </button>
         <div class="infos suite-texte">
           <template v-if="projet">

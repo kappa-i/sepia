@@ -13,6 +13,8 @@ const accueil = computed(() => !!route.meta.accueil)
 const canonique = computed(() => `${siteUrl}${route.path === '/' ? '/' : route.path.replace(/\/?$/, '/')}`)
 // Header posé par-dessus le contenu (ex. page projet qui commence par une image plein écran)
 const overlay = computed(() => !!route.meta.overlayHeader)
+// Pages Projets (liste et fiches) : pas d'accroche, même tout en haut
+const sansAccroche = computed(() => route.path.startsWith('/projets'))
 
 // Menu « écran télé » (voir SiteMenu)
 const menuOuvert = useState('menuOuvert', () => false)
@@ -156,7 +158,7 @@ onMounted(() => {
       <div class="marque">
         <NuxtLink to="/" class="logo">Sepia<sup>©</sup></NuxtLink>
         <!-- Apparaît en glissant vers le haut une fois l'intro terminée -->
-        <p class="tagline label" :class="{ visible: introDone && (overlay ? surHero : enHaut) }">
+        <p class="tagline label" :class="{ visible: introDone && !sansAccroche && (overlay ? surHero : enHaut) }">
           <span class="tagline-mot">{{ accroche }}</span>
           <span v-if="ville" class="tagline-mot">· {{ ville }}</span>
         </p>

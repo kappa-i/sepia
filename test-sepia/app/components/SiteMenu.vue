@@ -9,6 +9,7 @@ const ouvert = useState('menuOuvert', () => false)
 const projetIndex = useState('projetIndex', () => 0)
 const route = useRoute()
 const { $gsap } = useNuxtApp()
+const { grand } = useMedia()
 
 const root = ref<HTMLElement>()
 const ecran = ref<HTMLElement>()
@@ -206,7 +207,7 @@ onBeforeUnmount(() => {
         <img
           v-for="p in projetsAccueil"
           :key="p.slug"
-          :src="p.image"
+          :src="grand(p.image)"
           alt=""
           class="fond-img"
           :class="{ actif: imageFond === p.image }"
@@ -421,6 +422,11 @@ ul {
 }
 
 @media (max-width: 760px) {
+  /* Liens plus aérés (et plus faciles à toucher), sans sortir de l'écran */
+  .principal {
+    display: grid;
+    gap: min(3vh, 28px);
+  }
   .bloc-droite {
     align-items: flex-start;
   }
