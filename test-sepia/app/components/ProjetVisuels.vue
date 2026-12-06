@@ -13,6 +13,7 @@
 import type { Visuel } from '~/utils/projets'
 
 const props = defineProps<{ visuels: Visuel[] }>()
+const { taille } = useMedia()
 
 const { $gsap } = useNuxtApp()
 // Mouvement réduit ou mode léger (voir useLeger) : pas d'animation
@@ -45,6 +46,11 @@ onMounted(() => {
     statique.value = true
     return
   }
+  const etroit = matchMedia('(max-width: 760px)').matches
+  // Écran tactile : pas de « un swipe = un visuel ». L'élan d'un lancer du doigt ne peut pas
+  // être bloqué de façon fiable (surtout sur iPhone) : la section passait tantôt par étapes,
+  // tantôt en continu. On garde le défilement natif, avec un calage (voir `snap`)
+  const tactile = matchMedia('(hover: none) and (pointer: coarse)').matches
   ctx = $gsap.context(() => {
     const tl = $gsap.timeline({
       defaults: { ease: 'none' },
@@ -61,12 +67,18 @@ onMounted(() => {
       const debut = n * ECART
       // Avance du fond vers nous, à vitesse constante (la perspective fait l'accélération)
       tl.fromTo(v, { z: Z_FOND }, { z: Z_PROCHE, duration: TRAJET }, debut)
-        // En approchant, il s'écarte sur le côté et pivote : il passe à côté de nous
+        // En approchant, il s'écarte sur le côté et pivote : il passe à côté de nous.
+        // Téléphone : il reste bien centré tant qu'il est posé, et ne s'écarte qu'en repartant
         .fromTo(
           v,
           { xPercent: -50, yPercent: -50, x: 0, rotateY: 0 },
-          { x: () => cote * innerWidth * 0.42, rotateY: cote * -22, duration: TRAJET, ease: 'power2.in' },
-          debut,
+          {
+            x: () => cote * innerWidth * 0.42,
+            rotateY: cote * -22,
+            duration: etroit ? TRAJET * (1 - POSE) : TRAJET,
+            ease: 'power2.in',
+          },
+          etroit ? debut + TRAJET * POSE : debut,
         )
         // Apparition au loin, disparition une fois passé
         .fromTo(v, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35 }, debut)
@@ -83,7 +95,18 @@ onMounted(() => {
       {
         time: derniere,
         ease: 'none',
-        scrollTrigger: { trigger: root.value!, start: 'top top', end: 'bottom bottom', scrub: 1 },
+        scrollTrigger: {
+          trigger: root.value!,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1,
+          // Téléphone : défilement natif (fluide), calé en douceur sur le visuel le plus
+          // proche quand on lâche
+          snap:
+            tactile && props.visuels.length > 1
+              ? { snapTo: 1 / (props.visuels.length - 1), duration: { min: 0.3, max: 0.7 }, delay: 0.08, ease: 'power2.inOut' }
+              : undefined,
+        },
       },
     )
 
@@ -98,8 +121,9 @@ onMounted(() => {
     // Réponse en courbe (pas linéaire) : monte vite, plafonne en douceur
     const reponse = (v: number) => Math.sign(v) * (1 - (1 - Math.min(1, Math.abs(v))) ** 2.2)
 
-    // Un plan WebGL par visuel, préparé une fois son image chargée
-    figures.forEach((f) => {
+    // Un plan WebGL par visuel, préparé une fois son image chargée (pas sur téléphone :
+    // sans passage par étapes, il n'y a pas de pli)
+    if (!tactile) figures.forEach((f) => {
       const media = f.querySelector<HTMLImageElement | HTMLVideoElement>('img, video')!
       const pret =
         media instanceof HTMLVideoElement
@@ -136,7 +160,7 @@ onMounted(() => {
         if (plie && visible) plan.dessiner(c, (n % 2 ? 1 : -1) * c * 0.7, f.offsetWidth, f.offsetHeight)
       })
     }
-    $gsap.ticker.add(deformer)
+    if (!tactile) $gsap.ticker.add(deformer)
 
     // ——— Défilement par étapes ———
     // Étapes, en px de défilement : un par visuel « posé » (le premier au début de la section,
@@ -206,10 +230,11 @@ onMounted(() => {
   }, root.value)
 
   addEventListener('wheel', surMolette, { passive: false })
+  addEventListener('keydown', surTouche)
+  if (tactile) return
   addEventListener('touchstart', surDebutTouch, { passive: true })
   addEventListener('touchmove', surTouchMove, { passive: false })
   addEventListener('touchend', surFinTouch, { passive: true })
-  addEventListener('keydown', surTouche)
 })
 
 // État du défilement par étapes (partagé avec les écouteurs ci-dessous)
@@ -309,8 +334,8 @@ onBeforeUnmount(() => {
         class="visuel"
         :style="{ zIndex: visuels.length - n }"
       >
-        <video v-if="v.video && !leger" :src="v.video" :poster="v.src" autoplay muted loop playsinline aria-hidden="true" />
-        <img v-else :src="v.src" :alt="v.alt" loading="lazy" />
+        <video v-if="v.video && !leger" :src="v.video" :poster="taille(v.src, 1600)" autoplay muted loop playsinline aria-hidden="true" />
+        <NuxtImg v-else :src="v.src" format="webp" sizes="sm:130vw md:72vw lg:72vw xl:72vw fhd:72vw" :alt="v.alt" loading="lazy" />
         <!-- Sans animation, la légende animée est masquée : chaque visuel garde son titre -->
         <figcaption v-if="statique && v.titre" class="label legende-statique">{{ v.titre }}</figcaption>
       </figure>
@@ -478,6 +503,8 @@ onBeforeUnmount(() => {
   height: 8px;
   padding: 0;
   border: 0;
+  /* Un bouton n'hérite pas de la couleur du texte : sur iOS il serait bleu */
+  color: inherit;
   border-radius: 99px;
   background: currentColor;
   opacity: 0.25;
@@ -503,6 +530,17 @@ onBeforeUnmount(() => {
 .point:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: 4px;
+}
+/* Écran tactile : points un peu plus écartés, zone de toucher de 40 px autour de chacun */
+@media (hover: none) {
+  .points {
+    gap: 16px;
+  }
+  .point::before {
+    margin: -16px;
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+  }
 }
 .statique .points,
 .statique .legende {

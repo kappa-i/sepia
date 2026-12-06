@@ -9,6 +9,10 @@
 import type { Ecran } from '~/utils/projets'
 
 const props = withDefaults(defineProps<{ items: Ecran[]; interval?: number }>(), { interval: 0 })
+// Versions optimisées des images, calculées ici (pendant le rendu) pour que la génération
+// statique crée les fichiers ; même adresse que le hero de la page projet (voir useMedia)
+const { grand } = useMedia()
+const grandes = new Map(props.items.filter((p) => p.image).map((p) => [p.image!, grand(p.image)!]))
 
 const { $gsap } = useNuxtApp()
 const canvas = ref<HTMLCanvasElement>()
@@ -233,7 +237,7 @@ function chargerImage(p: Ecran): Promise<Source> {
     const img = new Image()
     img.onload = () => resolve({ src: img, w: img.naturalWidth, h: img.naturalHeight })
     img.onerror = () => resolve(repli())
-    img.src = p.image!
+    img.src = grandes.get(p.image!) ?? p.image!
   })
 }
 
@@ -952,7 +956,7 @@ onBeforeUnmount(() => {
           <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M7 1 1 7l6 6" /></svg>
         </button>
         <span class="label zap-chaine" aria-live="polite">
-          CH {{ String(index + 1).padStart(2, '0') }}<span class="zap-total"> / {{ String(items.length).padStart(2, '0') }}</span>
+          {{ String(index + 1).padStart(2, '0') }}<span class="zap-total"> / {{ String(items.length).padStart(2, '0') }}</span>
         </span>
         <button type="button" class="zap" aria-label="Projet suivant" @click="aller(index + 1)">
           <svg viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6" /></svg>
@@ -1192,7 +1196,7 @@ onBeforeUnmount(() => {
   outline-offset: -6px;
 }
 .zap-chaine {
-  min-width: 6.5em;
+  min-width: 5em;
   text-align: center;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;

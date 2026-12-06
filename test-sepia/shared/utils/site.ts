@@ -36,4 +36,4 @@ export const hebergeur = {
   site: '',
 }
 // Date de la dernière mise à jour de la page, au format AAAA-MM-JJ
-export const mentionsMaj = '2026-11-06'
+export const mentionsMaj = '2026-12-06'

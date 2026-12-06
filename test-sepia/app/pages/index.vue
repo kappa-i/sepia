@@ -188,7 +188,7 @@ onBeforeUnmount(() => ctx?.revert())
       </div>
       <!-- Un visuel de projet, à côté du texte -->
       <NuxtLink :to="`/projets/${projetsAccueil[0]!.slug}`" class="presentation-image visuel" :aria-label="projetsAccueil[0]!.titre">
-        <img :src="projetsAccueil[0]!.image" :alt="`${projetsAccueil[0]!.titre} — ${projetsAccueil[0]!.tags.join(', ')}`" loading="lazy" />
+        <NuxtImg :src="projetsAccueil[0]!.image" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" :alt="`${projetsAccueil[0]!.titre} — ${projetsAccueil[0]!.tags.join(', ')}`" loading="lazy" />
       </NuxtLink>
     </section>
 
@@ -211,7 +211,7 @@ onBeforeUnmount(() => ctx?.revert())
             class="expertise-image visuel"
             :aria-label="e.projet ? `Exemple : ${e.projet.titre}` : undefined"
           >
-            <img :src="e.image" :alt="e.projet ? `${e.nom} — projet ${e.projet.titre}` : e.nom" loading="lazy" />
+            <NuxtImg :src="e.image" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" :alt="e.projet ? `${e.nom} — projet ${e.projet.titre}` : e.nom" loading="lazy" />
             <span v-if="e.projet" class="label expertise-legende">Exemple · {{ e.projet.titre }}</span>
           </component>
           <div class="expertise-texte">
@@ -242,7 +242,7 @@ onBeforeUnmount(() => ctx?.revert())
             <p>« {{ p.temoignage!.citation }} »</p>
           </blockquote>
           <NuxtLink :to="`/projets/${p.slug}`" class="avis-auteur">
-            <img :src="p.image" :alt="p.titre" class="avis-vignette" loading="lazy" />
+            <NuxtImg :src="p.image" format="webp" sizes="96px" :alt="p.titre" class="avis-vignette" loading="lazy" />
             <span>
               <span class="avis-nom">{{ p.temoignage!.auteur }}</span>
               <span class="label avis-role">{{ p.temoignage!.role ?? p.titre }}</span>

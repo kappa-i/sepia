@@ -108,7 +108,7 @@ onBeforeUnmount(() => ctx?.revert())
         class="service-image monte"
         :aria-label="s.projet ? `Exemple : ${s.projet.titre}` : undefined"
       >
-        <img :src="s.image" :alt="s.projet ? `${s.projet.titre} — ${s.nom}` : s.nom" loading="lazy" />
+        <NuxtImg :src="s.image" format="webp" sizes="sm:100vw md:50vw lg:50vw xl:50vw fhd:50vw" :alt="s.projet ? `${s.projet.titre} — ${s.nom}` : s.nom" loading="lazy" />
         <span v-if="s.projet" class="legende label">Exemple · {{ s.projet.titre }} →</span>
       </component>
       <div class="service-texte">

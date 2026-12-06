@@ -102,6 +102,7 @@ function fermer() {
   // pendant que le lecteur se rétracte, rien ne saute quand il disparaît
   emit('fermeture', v.currentTime)
   pastilleVisible.value = false
+  quitterPleinEcran()
   const fin = () => {
     v.pause()
     ouvert.value = false
@@ -176,6 +177,37 @@ function toucheePiste(e: KeyboardEvent) {
   v.currentTime = Math.min(v.duration, Math.max(0, v.currentTime + pas))
 }
 
+// ——— Paysage (téléphone) ———
+// Android : le lecteur passe en plein écran et l'écran se verrouille en paysage, nos commandes
+// restent. iPhone (pas de plein écran sur un élément) : lecteur natif d'iOS, qui suit la
+// rotation du téléphone.
+const paysage = ref(false)
+async function voirEnPaysage() {
+  const v = video.value
+  const el = root.value
+  if (!v || !el) return
+  if (el.requestFullscreen) {
+    try {
+      await el.requestFullscreen()
+      await (screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }).lock?.('landscape')
+    } catch {}
+    return
+  }
+  const ios = v as HTMLVideoElement & { webkitEnterFullscreen?: () => void }
+  ios.webkitEnterFullscreen?.()
+}
+function surPleinEcran() {
+  paysage.value = !!document.fullscreenElement
+  if (!paysage.value) {
+    try {
+      screen.orientation?.unlock?.()
+    } catch {}
+  }
+}
+function quitterPleinEcran() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
+}
+
 // ——— Pastille « Fermer » qui suit la souris ———
 let suivreX: ((v: number) => void) | undefined
 let suivreY: ((v: number) => void) | undefined
@@ -205,9 +237,14 @@ function surTouche(e: KeyboardEvent) {
   }
 }
 
-onMounted(() => addEventListener('keydown', surTouche))
+onMounted(() => {
+  addEventListener('keydown', surTouche)
+  document.addEventListener('fullscreenchange', surPleinEcran)
+})
 onBeforeUnmount(() => {
   removeEventListener('keydown', surTouche)
+  document.removeEventListener('fullscreenchange', surPleinEcran)
+  quitterPleinEcran()
   document.documentElement.style.overflow = ''
 })
 </script>
@@ -218,6 +255,7 @@ onBeforeUnmount(() => {
       v-if="ouvert"
       ref="root"
       class="lecteur"
+      :class="{ paysage }"
       role="dialog"
       aria-modal="true"
       :aria-label="`Vidéo : ${titre}`"
@@ -280,6 +318,19 @@ onBeforeUnmount(() => {
           <div class="curseur" :style="{ left: `${progres * 100}%` }" />
         </div>
         <span class="temps label">{{ minutes(temps) }} / {{ minutes(duree) }}</span>
+        <!-- Téléphone : voir la vidéo en entier, en paysage -->
+        <button
+          v-if="!paysage"
+          type="button"
+          class="icone icone-paysage"
+          aria-label="Voir en paysage"
+          @click="voirEnPaysage"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8" />
+            <path d="M8 4.5h8M8 19.5h8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </button>
       </div>
 
       <div ref="pastille" class="pastille" :class="{ visible: pastilleVisible }" aria-hidden="true">
@@ -310,6 +361,14 @@ onBeforeUnmount(() => {
   height: 100%;
   /* Remplit tout l'écran (quitte à rogner un peu les bords) */
   object-fit: cover;
+}
+
+/* Plein écran en paysage : la vidéo entière, sans rognage */
+.paysage .cadre {
+  background: #000 !important;
+}
+.paysage .video {
+  object-fit: contain;
 }
 
 /* Commandes posées sur l'image, en bas */
@@ -454,6 +513,9 @@ onBeforeUnmount(() => {
   opacity: 0;
   pointer-events: none;
 }
+.icone-paysage {
+  display: none;
+}
 .fermer-clavier:focus-visible {
   opacity: 1;
   outline: 2px solid var(--accent);
@@ -471,6 +533,9 @@ onBeforeUnmount(() => {
   }
   .temps {
     display: none;
+  }
+  .icone-paysage {
+    display: grid;
   }
 }
 </style>

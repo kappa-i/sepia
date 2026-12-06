@@ -32,9 +32,9 @@ AddType "application/xml; charset=utf-8" .xml
 
 # Cache navigateur
 <IfModule mod_headers.c>
-  # Scripts et styles (tous dans _nuxt/) : leur nom change à chaque génération, on peut les
-  # garder un an (FilesMatch ne voit que le nom du fichier, pas le dossier)
-  <FilesMatch "\.(js|css)$">
+  # Scripts, styles et polices (tous dans _nuxt/) : leur nom change à chaque génération, on
+  # peut les garder un an (FilesMatch ne voit que le nom du fichier, pas le dossier)
+  <FilesMatch "\.(js|css|woff2)$">
     Header set Cache-Control "public, max-age=31536000, immutable"
   </FilesMatch>
   # Pages HTML et données : toujours revérifiées, pour voir tout de suite une mise à jour
