@@ -36,38 +36,19 @@ const ecrans: Ecran[] = [
 
 // TODO : relire tous les textes de la page (contenu provisoire, à valider)
 
-// ——— Expertises : les services (utils/services.ts), chacun illustré par un projet ———
+// ——— Expertises : les services (utils/services.ts, textes dans shared/utils/services-liste.ts), chacun illustré par un projet ———
 const expertises = services
 
 // ——— Témoignages : ceux des fiches projet (CMS) ———
 const avis = projets.filter((p) => p.temoignage).slice(0, 3)
 
-// ——— Questions fréquentes (affichées, et décrites pour Google en données structurées) ———
-const faq = [
-  {
-    q: 'Combien coûte la création d’un site internet ?',
-    r: 'Chaque projet est chiffré sur mesure, selon le nombre de pages, les fonctionnalités et les contenus à créer. Après un premier échange, vous recevez un devis détaillé, sans surprise.',
-  },
-  {
-    q: 'Combien de temps faut-il pour créer un site ?',
-    r: 'Cela dépend de l’ampleur du projet : un site vitrine va plus vite qu’une boutique avec un grand catalogue. Le planning est fixé ensemble dès le départ, étape par étape.',
-  },
-  {
-    q: 'Pourrai-je modifier mon site moi-même ?',
-    r: 'Oui. Vos textes, vos images et vos réalisations se mettent à jour depuis une interface simple, sans toucher au code. On vous montre comment faire à la mise en ligne.',
-  },
-  {
-    q: 'Mon site sera-t-il bien référencé sur Google ?',
-    r: 'Le référencement est pris en compte dès la conception : structure claire, textes travaillés, pages rapides et adaptées aux mobiles, données structurées pour les moteurs de recherche.',
-  },
-  {
-    q: 'Travaillez-vous seulement avec des clients à Lausanne ?',
-    r: 'Le studio est basé à Lausanne et travaille avec des indépendants, des PME et des startups de toute la Suisse romande, en rendez-vous ou à distance.',
-  },
-]
+// ——— Questions fréquentes : shared/utils/faq.ts (affichées, décrites pour Google, reprises dans llms.txt) ———
 
-// Données structurées : l'agence (service professionnel local) et la FAQ
+// Données structurées : le site, la page, l'agence (organisation et service professionnel local,
+// avec ses services, voir shared/utils/schema.ts), les projets et la FAQ
 useHead({
+  // Version Markdown de la page, pour les agents (voir server/routes/index.md.ts)
+  link: [{ rel: 'alternate', type: 'text/markdown', href: '/index.md', title: 'Accueil en Markdown' }],
   script: [
     {
       type: 'application/ld+json',
@@ -75,16 +56,47 @@ useHead({
         '@context': 'https://schema.org',
         '@graph': [
           {
-            '@type': 'ProfessionalService',
+            '@type': 'WebSite',
+            '@id': idSite,
+            url: `${siteUrl}/`,
             name: 'Sepia',
             description,
-            email: email,
-            areaServed: 'Suisse romande',
-            ...(ville ? { address: { '@type': 'PostalAddress', addressLocality: ville, addressCountry: 'CH' } } : {}),
-            knowsAbout: ['Création de sites internet', 'Site vitrine', 'E-commerce', 'Identité visuelle', 'Webdesign'],
+            inLanguage: 'fr-CH',
+            publisher: { '@id': idOrganisation },
+          },
+          {
+            '@type': 'WebPage',
+            '@id': `${siteUrl}/#page`,
+            url: `${siteUrl}/`,
+            name: 'Sepia - Agence web & design à Lausanne',
+            description,
+            inLanguage: 'fr-CH',
+            isPartOf: { '@id': idSite },
+            about: { '@id': idOrganisation },
+            primaryImageOfPage: { '@type': 'ImageObject', url: `${siteUrl}${projetsAccueil[0]!.image}` },
+          },
+          organisationLd(description),
+          {
+            '@type': 'ItemList',
+            name: 'Projets',
+            itemListElement: projets.map((p, k) => ({
+              '@type': 'ListItem',
+              position: k + 1,
+              item: {
+                '@type': 'CreativeWork',
+                name: p.titre,
+                url: `${siteUrl}/projets/${p.slug}/`,
+                description: p.description,
+                image: `${siteUrl}${p.image}`,
+                dateCreated: p.date ?? p.annee,
+                keywords: p.tags.join(', '),
+                creator: { '@id': idOrganisation },
+              },
+            })),
           },
           {
             '@type': 'FAQPage',
+            '@id': `${siteUrl}/#faq`,
             mainEntity: faq.map((f) => ({
               '@type': 'Question',
               name: f.q,
@@ -98,6 +110,24 @@ useHead({
 })
 
 const numero = (i: number) => String(i + 1).padStart(2, '0')
+
+// Arrivée par « À propos » (/#presentation, lien du footer) : la page arrive en haut, puis
+// descend en douceur jusqu'à la présentation (comme les ancres de la page Services)
+const route = useRoute()
+const nuxtApp = useNuxtApp()
+const { defilerVers } = useDefilement()
+onMounted(() => {
+  if (route.hash !== '#presentation') return
+  let fait = false
+  const aller = () => {
+    if (fait) return
+    fait = true
+    defilerVers('presentation')
+  }
+  nuxtApp.hooks.hookOnce('page:finish', aller)
+  // Premier chargement : la page peut déjà être affichée
+  setTimeout(aller, 1200)
+})
 
 let ctx: ReturnType<typeof $gsap.context> | undefined
 onMounted(() => {

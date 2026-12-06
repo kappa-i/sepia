@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json",
+  "version": "1.0",
+  "protocolVersion": "2025-11-25",
+  "serverInfo": {
+    "name": "sepia",
+    "title": "Sepia — agence de design & web",
+    "version": "1.0.0"
+  },
+  "description": "Serveur MCP en lecture seule du studio Sepia (Lausanne) : projets du portfolio, services, questions fréquentes et contact. Contenu en français.",
+  "documentationUrl": "https://sepia.gabrielcappai.ch/llms.txt",
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://sepia.gabrielcappai.ch/mcp/"
+  },
+  "endpoints": [
+    { "transport": "streamable-http", "url": "https://sepia.gabrielcappai.ch/mcp/" }
+  ],
+  "capabilities": {
+    "tools": { "listChanged": false }
+  },
+  "authentication": { "required": false },
+  "tools": [
+    { "name": "list_projects", "description": "Liste les réalisations du studio, filtre facultatif par savoir-faire." },
+    { "name": "get_project", "description": "Fiche complète d'un projet (client, défi, réponse, témoignage)." },
+    { "name": "list_services", "description": "Les services proposés et ce qu'ils comprennent." },
+    { "name": "get_faq", "description": "Questions fréquentes : tarifs, délais, mises à jour, référencement." },
+    { "name": "get_contact", "description": "E-mail, ville, réseaux et page de contact du studio." }
+  ]
+}

@@ -1,4 +1,8 @@
-// Infos du studio partagées entre le menu et le footer
+// Infos du studio partagées entre le menu, le footer, les données structurées et les fichiers
+// pour les agents (sitemap, llms.txt…, voir server/). Dans shared/ : lues côté site et côté serveur.
+
+// Adresse publique du site, sans « / » final (liens canoniques, sitemap, llms.txt, carte MCP)
+export const siteUrl = 'https://sepia.gabrielcappai.ch'
 
 export const email = 'hello@sepia.net'
 
@@ -8,7 +12,8 @@ export const accroche = 'Agence de design & web'
 // TODO : indiquer la ville du studio (ex. 'Lyon') ; rien n'est affiché tant que c'est vide
 export const ville = 'Lausanne'
 
-// TODO : remplacer les « # » par les vraies URL des comptes
+// TODO : remplacer les « # » par les vraies URL des comptes. Les vraies adresses servent aussi de
+// `sameAs` dans les données structurées (les « # » y sont ignorés)
 export const reseaux = [
   { nom: 'Instagram', url: '#' },
   { nom: 'LinkedIn', url: '#' },

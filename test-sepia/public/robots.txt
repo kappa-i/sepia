@@ -1,2 +1,7 @@
 User-Agent: *
-Disallow:
+# Usages permis du contenu (https://contentsignals.org) : moteurs de recherche et réponses
+# des assistants IA oui, entraînement de modèles non
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+Sitemap: https://sepia.gabrielcappai.ch/sitemap.xml

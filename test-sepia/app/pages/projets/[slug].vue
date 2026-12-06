@@ -56,6 +56,51 @@ useSeoMeta({
 })
 // La page projet est une « feuille » posée sur le fond sombre du site (comme l'accueil)
 useHead({ bodyAttrs: { style: 'background: var(--fg)' } })
+// Données structurées : le projet (réalisé par le studio, décrit sur l'accueil) et son fil d'Ariane
+const urlProjet = `${siteUrl}/projets/${projet.slug}/`
+useHead({
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'CreativeWork',
+            '@id': `${urlProjet}#projet`,
+            name: projet.titre,
+            url: urlProjet,
+            description: projet.description,
+            image: `${siteUrl}${projet.image}`,
+            dateCreated: projet.date ?? projet.annee,
+            keywords: projet.tags.join(', '),
+            inLanguage: 'fr-CH',
+            creator: { '@id': idOrganisation, '@type': 'Organization', name: 'Sepia', url: `${siteUrl}/` },
+            ...(projet.fiche?.client ? { sourceOrganization: { '@type': 'Organization', name: projet.fiche.client } } : {}),
+            ...(projet.lien && /^https?:/.test(projet.lien) ? { sameAs: projet.lien } : {}),
+            ...(projet.temoignage
+              ? {
+                  review: {
+                    '@type': 'Review',
+                    reviewBody: projet.temoignage.citation,
+                    author: { '@type': 'Person', name: projet.temoignage.auteur },
+                  },
+                }
+              : {}),
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${siteUrl}/` },
+              { '@type': 'ListItem', position: 2, name: 'Projets', item: `${siteUrl}/projets/` },
+              { '@type': 'ListItem', position: 3, name: projet.titre, item: urlProjet },
+            ],
+          },
+        ],
+      }),
+    },
+  ],
+})
 
 
 // ——— Vidéo du hero : pastille « Regarder » qui suit la souris, clic = lecteur plein écran ———

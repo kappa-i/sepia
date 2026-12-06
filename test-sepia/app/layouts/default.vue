@@ -10,6 +10,7 @@ const route = useRoute()
 // Accueil : l'écran télé occupe toute la première hauteur d'écran (avec sa ligne du bas),
 // puis la page défile sur la présentation du studio et se termine sur le footer
 const accueil = computed(() => !!route.meta.accueil)
+const canonique = computed(() => `${siteUrl}${route.path === '/' ? '/' : route.path.replace(/\/?$/, '/')}`)
 // Header posé par-dessus le contenu (ex. page projet qui commence par une image plein écran)
 const overlay = computed(() => !!route.meta.overlayHeader)
 
@@ -121,7 +122,14 @@ useHead({
       [menuOuvert.value && 'menu-ouvert', leger.value && 'leger'].filter(Boolean).join(' '),
     ),
   },
+  // Adresse canonique de chaque page (avec « / » final, comme la sert l'hébergeur), et le
+  // résumé du site pour les agents (llms.txt, voir server/routes/llms.txt.ts)
+  link: [
+    { rel: 'canonical', href: canonique },
+    { rel: 'alternate', type: 'text/plain', href: '/llms.txt', title: 'llms.txt' },
+  ],
 })
+useSeoMeta({ ogUrl: canonique, ogSiteName: 'Sepia', ogLocale: 'fr_CH', ogType: 'website' })
 
 onMounted(() => {
   synchroniser()
@@ -204,6 +212,9 @@ onMounted(() => {
         </span>
         <span class="footer-links">
           <BoutonLeger />
+          <!-- À propos : la présentation du studio sur l'accueil (la page /a-propos est mise de côté) ;
+               déjà sur l'accueil, on y descend en douceur -->
+          <NuxtLink to="/#presentation" class="link" @click="accueil && decouvrir()">À propos</NuxtLink>
           <NuxtLink to="/mentions-legales" class="link">Mentions légales</NuxtLink>
         </span>
       </div>
