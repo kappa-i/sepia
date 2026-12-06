@@ -24,8 +24,8 @@ const chaine = ref<string | null>(null)
 const liens = [
   { id: 'projets', num: '01', nom: 'Projets', to: '/projets', info: `(${projets.length})` },
   { id: 'services', num: '02', nom: 'Services', to: '/services', info: '' },
-  { id: 'apropos', num: '03', nom: 'À propos', to: '/a-propos', info: '' },
-  { id: 'contact', num: '04', nom: 'Contact', to: '/contact', info: '' },
+  // À propos : retirée pour l'instant (page mise de côté dans pages/-a-propos.vue)
+  { id: 'contact', num: '03', nom: 'Contact', to: '/contact', info: '' },
 ]
 // Lien de la page en cours (null sur l'accueil)
 const chaineDeLaPage = () => liens.find((l) => route.path.startsWith(l.to))?.id ?? null

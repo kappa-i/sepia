@@ -296,7 +296,7 @@ onBeforeUnmount(() => {
 
     <ProjetVisuels v-if="projet.visuels?.length" id="visuels" :visuels="projet.visuels" />
 
-    <ProjetIdentite v-if="projet.identite" id="identite" :identite="projet.identite" />
+    <ProjetIdentite v-if="projet.identite" id="identite" :identite="projet.identite" :titre="projet.titre" />
 
     <!-- Les mots du client, en grand, pour finir la feuille -->
     <figure v-if="projet.temoignage" id="temoignage" class="temoignage grid">
@@ -583,7 +583,6 @@ onBeforeUnmount(() => {
 .citation p {
   margin: 0;
   font-size: clamp(30px, 3.8vw, 72px);
-  font-style: italic;
   line-height: 1.1;
   letter-spacing: -0.02em;
   text-wrap: balance;

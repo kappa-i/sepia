@@ -101,10 +101,11 @@ img {
   font-weight: 500;
 }
 
+/* Accent typographique du site : Chillax seule, en graisse légère (contraste avec le 500
+   des titres). Instrument Serif (--font-serif) ne sert plus qu'aux planches d'identité des
+   projets, quand c'est la typo d'un client (voir ProjetIdentite) */
 .serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
+  font-weight: 300;
 }
 
 /* Lien avec soulignement animé */
