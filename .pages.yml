@@ -107,7 +107,7 @@ content:
       - name: visuels
         label: Visuels
         type: object
-        description: Facultatif. Couloir de visuels (3 à 6 conseillés), recadrés en paysage 16:10.
+        description: Facultatif. Couloir de visuels (3 à 6 conseillés) ; chaque image garde son format.
         list:
           max: 8
           collapsible:
